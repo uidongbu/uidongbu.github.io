@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko" data-theme="navy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f2f4f6">
+<meta name="format-detection" content="telephone=no,date=no,address=no">
+<title>우이동부 봉사 계획표</title>
+<meta name="description" content="오늘 봉사, 전시대 배정, 집단 봉사 장소를 한눈에 봅니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="우이동부 봉사 계획표">
+<meta property="og:title" content="우이동부 봉사 계획표">
+<meta property="og:description" content="오늘 봉사, 전시대 배정, 집단 봉사 장소를 한눈에 봅니다.">
+<meta property="og:url" content="https://uidongbu.github.io/">
+<meta property="og:image" content="https://uidongbu.github.io/icons/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="봉사 계획표">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="assets/app.css?v=3">
+<link rel="stylesheet" href="assets/themes.css?v=3">
+<script>
+try{var f=localStorage.getItem('uid.fs');if(f==='1'||f==='2')document.documentElement.className='fs'+f;}catch(e){}
+/* 시안 미리보기: 주소 뒤에 ?theme=white 처럼 붙이면 그 디자인으로 보입니다 */
+try{var m=location.search.match(/[?&]theme=([a-z]+)/);if(m){document.documentElement.setAttribute('data-theme',m[1]);var F={green:'Hahmlet:wght@700',paper:'Noto+Serif+KR:wght@700',color:'Jua'}[m[1]];if(F)document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family='+F+'&display=swap">');}}catch(e){}
+</script>
+</head>
+<body>
+<div id="app">
+  <header class="hero" id="hero">
+    <div class="hero-ov"></div>
+    <small id="hSmall">우이동부 봉사 계획표</small>
+    <h1 id="hBig">&nbsp;</h1>
+    <p id="hSub"></p>
+    <button type="button" class="setbtn" data-act="settings" aria-label="설정 열기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 12h3M13 12h7M4 17h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/></svg>설정
+    </button>
+  </header>
+
+  <main id="main">
+    <section class="view on" id="v-home" aria-label="전체 봉사">
+      <div id="mybox"></div>
+      <div class="strip" id="strip"></div>
+      <h2 class="ttl" id="ttl"></h2>
+      <div id="hlist"><div class="load">잠시만 기다려 주세요</div></div>
+    </section>
+
+    <section class="view" id="v-cart" aria-label="전시대">
+      <div class="stick"><div class="tog"><button type="button" id="bAll" data-act="all" class="on">전체 일정</button><button type="button" id="bMine" data-act="mine">내 이름만</button></div></div>
+      <div id="mineBox"></div>
+      <div id="clist"><div class="load">불러오는 중…</div></div>
+    </section>
+
+    <section class="view" id="v-group" aria-label="집단 봉사">
+      <div class="gcard" id="grows"><div class="load">불러오는 중…</div></div>
+      <p class="gnote">장소를 누르면 근처 공원과 화장실이 나옵니다.<br>내 집단을 모르시면 집단 감독자께 여쭤보세요.</p>
+    </section>
+
+    <div class="foot" id="foot"></div>
+  </main>
+
+  <nav class="tabs" id="tabs" aria-label="화면 이동">
+    <button type="button" data-tab="home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 L12 4 L20 11 V20 H14 V14 H10 V20 H4 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>전체 봉사</span></button>
+    <button type="button" data-tab="cart"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.6" width="10" height="15" rx="1.6"/><path d="M7 11.4h10M8.4 17.6v3.8M15.6 17.6v3.8"/></g></svg><span>전시대</span></button>
+    <button type="button" data-tab="group"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.5" cy="9" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 19 C3 15 5.5 13.5 8 13.5 C10.5 13.5 13 15 13.5 19 M14 14 C17 13.5 20.5 15 21 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>집단 봉사</span></button>
+  </nav>
+</div>
+
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="설정"></div></div>
+<div class="toast" id="toast" hidden></div>
+<noscript><p style="padding:24px;text-align:center">이 페이지는 자바스크립트가 켜져 있어야 보입니다.</p></noscript>
+
+<script src="assets/config.js?v=2"></script>
+<script src="assets/places.js?v=2"></script>
+<script src="assets/app.js?v=3"></script>
+</body>
+</html>

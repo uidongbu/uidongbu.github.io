@@ -1,0 +1,190 @@
+/*
+ * 디자인 모음. 지금 쓰는 디자인은 맨 아래의 navy(화이트 네이비)이고, index.html 의 data-theme 으로 정합니다.
+ * 주소 뒤에 ?theme=이름 을 붙이면 다른 시안으로 볼 수 있습니다.
+ *   base(크림 네이비)  white(화이트 블루)  green(세이지 그린)  dark(다크)  contrast(고대비)  color(컬러 블록)  paper(지면)
+ * 디자인이 완전히 굳으면 navy 만 남기고 나머지는 지웁니다.
+ */
+
+/* ---------- white: 흰 바탕에 선명한 파랑, 테두리와 그림자 없이 여백으로 구분 ---------- */
+html[data-theme=white]{
+  --bg0:#e5e8eb;--bg:#f2f4f6;--card:#ffffff;--card2:#ffffff;--card2-bd:transparent;
+  --ink:#191f28;--sub:#4e5968;--sub2:#4e5968;--mute:#6b7684;--faint:#8b95a1;
+  --line:#e5e8eb;--line2:#f2f4f6;--rule:#e5e8eb;--link:#1b64da;
+  --pri:#3182f6;--pril:#e8f3ff;--on-pril:#1b64da;--open:#f5f9ff;
+  --gen:#3182f6;--cart:#e8590c;--grp:#b97a00;
+  --hero-bg:#1b2a41;--hero-r:24px;
+  --hero-g:linear-gradient(180deg,rgba(0,0,0,.08) 0%,rgba(0,0,0,.42) 50%,rgba(0,0,0,.8) 100%);
+  --seg:#e5e8eb;--seg-on-ink:#191f28;--seg-ink:#6b7684;--chip-bd:#d1d6db;
+  --note-bg:#fff8e1;--note-bd:transparent;--note-ink:#7a5200;
+  --cx-bg:#fff0f1;--cx-bd:transparent;--cx-ink:#d22030;--cx-tag:#e42939;
+  --tab-bd:#eef0f2;--tab-ink:#8b95a1;--tab-on:#191f28;--tab-on-bg:transparent;
+  --r:20px;--r-s:10px;--sh:none;--sh2:none;--sh-tab:none;--wh:700;--ls:-.02em
+}
+html[data-theme=white] .hero{margin:.65rem .75rem 0;min-height:8rem}
+html[data-theme=white] .tg.gen{background:#e8f3ff;color:#1b64da}
+html[data-theme=white] .tg.cart{background:#fff1e6;color:#c2410c}
+html[data-theme=white] .tg.grp{background:#fff4cc;color:#7a5200}
+html[data-theme=white] .strip button{background:transparent}
+html[data-theme=white] .strip button.on{background:var(--pri)}
+html[data-theme=white] .day.sp .tag{background:#b97a00}
+
+/* ---------- green: 세이지 그린과 명조 제목, 차분하고 따뜻한 느낌 ---------- */
+html[data-theme=green]{
+  --bg0:#dfe6dc;--bg:#eff3ec;--card:#ffffff;--card-bd:#dde5d9;--card2:#ffffff;--card2-bd:#dde5d9;
+  --ink:#1e2a23;--sub:#3c4a41;--sub2:#4a584f;--mute:#5f6d63;--faint:#7c897f;
+  --line:#dde5d9;--line2:#e6ece3;--rule:#cfdacb;--link:#245640;
+  --pri:#2f6b4f;--pril:#e1eee5;--on-pril:#245640;--open:#f2f7f3;
+  --gen:#2f6b4f;--cart:#b9532f;--grp:#9a7212;
+  --hero-bg:#234636;--hero-r:0 0 28px 28px;
+  --hero-g:linear-gradient(180deg,rgba(16,38,28,.18) 0%,rgba(16,38,28,.55) 48%,rgba(16,38,28,.93) 100%);
+  --seg:#e1e8dd;--seg-on-ink:#245640;--seg-ink:#5f6d63;--chip-bd:#cfdacb;
+  --note-bg:#f7f0da;--note-bd:#e6d7a6;--note-ink:#6f5210;
+  --tab-bd:#dde5d9;--tab-ink:#7c897f;--tab-on:#245640;--tab-on-bg:#e1eee5;
+  --r:14px;--sh:none;--sh2:none;
+  --font-h:'Hahmlet','Noto Serif KR',serif;--wh:700
+}
+
+/* ---------- dark: 밤에 눈이 편한 어두운 화면 ---------- */
+html[data-theme=dark]{
+  --bg0:#080b14;--bg:#0e1320;--card:#1a2133;--card-bd:#263049;--card2:#1a2133;--card2-bd:#263049;--sheet:#1a2133;
+  --ink:#eef2f8;--sub:#c9d1e0;--sub2:#b4bed1;--mute:#99a5bc;--faint:#8591a9;
+  --line:#263049;--line2:#222b41;--rule:#2b3653;--link:#9cc2ff;
+  --pri:#8ab6ff;--on-pri:#0b1220;--pril:#1f2c47;--on-pril:#a9c8ff;--open:#1d2740;
+  --gen:#8ab6ff;--cart:#ffa15c;--grp:#ffd166;--on-tag:#10151f;
+  --hero-bg:#101828;--hero-r:0 0 22px 22px;
+  --hero-g:linear-gradient(180deg,rgba(8,12,22,.3) 0%,rgba(8,12,22,.62) 48%,rgba(14,19,32,.96) 100%);
+  --seg:#161c2c;--seg-on:#2a3552;--seg-on-ink:#eef2f8;--seg-ink:#99a5bc;
+  --chip:#1a2133;--chip-bd:#34405e;
+  --note-bg:#2a2410;--note-bd:#5a4a12;--note-ink:#ffd98a;
+  --cx-bg:#2e181b;--cx-bd:#5c2a2e;--cx-ink:#ff9aa2;--cx-tag:#ff7a85;
+  --tab-bg:#121829;--tab-bd:#263049;--tab-ink:#8591a9;--tab-on:#a9c8ff;--tab-on-bg:#1f2c47;
+  --sh:none;--sh2:none;--sh-tab:none
+}
+html[data-theme=dark] .tog button.on,html[data-theme=dark] .seg button.on{box-shadow:none}
+html[data-theme=dark] .toast{background:#eef2f8;color:#0e1320}
+
+/* ---------- contrast: 어르신 맞춤 고대비. 검은 글씨, 굵은 테두리, 한 단계 큰 글씨 ---------- */
+html[data-theme=contrast]{
+  font-size:17.5px;
+  --bg0:#d9d9d9;--bg:#ffffff;--card:#ffffff;--card-bd:#111111;--card2:#ffffff;--card2-bd:#111111;
+  --ink:#000000;--sub:#111111;--sub2:#1f1f1f;--mute:#333333;--faint:#4a4a4a;
+  --line:#111111;--line2:#111111;--rule:#111111;--link:#003c9e;
+  --pri:#003c9e;--pril:#e6eeff;--on-pril:#003c9e;--open:#f0f4ff;
+  --me-bg:#ffd60a;--me-ink:#000000;
+  --gen:#003c9e;--cart:#9a3b00;--grp:#6b4e00;
+  --hero-bg:#000000;--hero-r:0;
+  --hero-g:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.8) 50%,rgba(0,0,0,.96) 100%);
+  --seg:#ffffff;--seg-on:#000000;--seg-on-ink:#ffffff;--seg-ink:#000000;--chip-bd:#111111;
+  --note-bg:#fff3b0;--note-bd:#111111;--note-ink:#000000;
+  --cx-bg:#ffffff;--cx-bd:#b00020;--cx-ink:#b00020;--cx-tag:#b00020;
+  --tab-bd:#111111;--tab-ink:#333333;--tab-on:#ffffff;--tab-on-bg:#000000;
+  --r:10px;--sh:none;--sh2:none;--sh-tab:none;--wh:800
+}
+html[data-theme=contrast].fs1{font-size:20px}
+html[data-theme=contrast].fs2{font-size:22.5px}
+html[data-theme=contrast] .c,html[data-theme=contrast] .day,html[data-theme=contrast] .gcard,html[data-theme=contrast] .nt{border-width:2px}
+html[data-theme=contrast] .c.cx{border-color:#b00020}
+html[data-theme=contrast] .tog{border:2px solid #111;padding:3px}
+html[data-theme=contrast] .strip button{border:2px solid #111;border-radius:10px}
+html[data-theme=contrast] .strip button.on{background:#000;color:#fff}
+html[data-theme=contrast] .strip button.on .dot{background:#fff}
+html[data-theme=contrast] .tabs{border-top-width:2px}
+html[data-theme=contrast] .ppl span{background:#fff;border:1.5px solid #111}
+html[data-theme=contrast] .ppl span.me{background:#ffd60a}
+html[data-theme=contrast] .my{background:#000}
+html[data-theme=contrast] .my-b{background:#ffd60a;color:#000}
+html[data-theme=contrast] .hero small,html[data-theme=contrast] .hero p{opacity:1}
+
+/* ---------- color: 종류마다 카드 색이 다른 밝은 컬러 블록 ---------- */
+html[data-theme=color]{
+  --bg0:#e9e8f3;--bg:#fbfbfe;--card:#ffffff;--card2:#ffffff;--card2-bd:#e8e6f5;
+  --ink:#1d1b2f;--sub:#3b3852;--sub2:#4a4763;--mute:#66637f;--faint:#8a879f;
+  --line:#e8e6f5;--line2:#efedf8;--rule:#dcd9f0;--link:#4a3bc4;
+  --pri:#5b4bdb;--pril:#ecebff;--on-pril:#4a3bc4;--open:#f6f5ff;
+  --gen:#5b4bdb;--cart:#e8590c;--grp:#a86f00;
+  --hero-bg:#3a2fa0;--hero-r:0 0 30px 30px;
+  --hero-g:linear-gradient(180deg,rgba(52,38,160,.28) 0%,rgba(52,38,160,.62) 48%,rgba(38,26,120,.94) 100%);
+  --seg:#ecebff;--seg-on-ink:#4a3bc4;--seg-ink:#66637f;--chip-bd:#dcd9f0;
+  --note-bg:#fff6d1;--note-bd:transparent;--note-ink:#6b4a00;
+  --tab-bd:#e8e6f5;--tab-ink:#8a879f;--tab-on:#4a3bc4;--tab-on-bg:#ecebff;
+  --r:22px;--sh:none;--sh2:none;
+  --font-h:'Jua','Noto Sans KR',sans-serif;--wh:400
+}
+html[data-theme=color] .c.gen{background:#eeedff}
+html[data-theme=color] .c.cart{background:#fff0e7}
+html[data-theme=color] .c.grp{background:#fff6d1}
+html[data-theme=color] .strip button{background:#f1f0fb}
+html[data-theme=color] .strip button.on{background:var(--pri)}
+html[data-theme=color] .hero h1{font-size:1.8rem}
+html[data-theme=color] .h,html[data-theme=color] .place,html[data-theme=color] .gplace{font-size:1.45rem}
+
+/* ---------- paper: 카드 대신 선으로 나눈 지면 느낌. 흑백에 빨강 한 가지 ---------- */
+html[data-theme=paper]{
+  --bg0:#e9e9e9;--bg:#ffffff;--card:transparent;--card2:transparent;--card2-bd:transparent;
+  --ink:#111111;--sub:#2b2b2b;--sub2:#3a3a3a;--mute:#5c5c5c;--faint:#767676;
+  --line:#111111;--line2:#dcdcdc;--rule:#111111;--link:#111111;
+  --pri:#111111;--pril:#f1f1f1;--on-pril:#111111;--open:#f7f7f7;
+  --me-bg:#c8102e;--me-ink:#ffffff;--today:#c8102e;
+  --gen:#111111;--cart:#c8102e;--grp:#7a5c00;
+  --hero-bg:#111111;--hero-r:0;
+  --hero-g:linear-gradient(180deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,.62) 50%,rgba(0,0,0,.92) 100%);
+  --seg:transparent;--seg-on:#111111;--seg-on-ink:#ffffff;--seg-ink:#5c5c5c;--chip-bd:#111111;
+  --note-bg:#ffffff;--note-bd:#111111;--note-ink:#111111;
+  --cx-bg:transparent;--cx-bd:transparent;--cx-ink:#c8102e;--cx-tag:#c8102e;
+  --tab-bd:#111111;--tab-ink:#767676;--tab-on:#111111;--tab-on-bg:transparent;
+  --r:0px;--r-s:2px;--r-pill:2px;--sh:none;--sh2:none;--sh-tab:none;
+  --font-h:'Noto Serif KR','Nanum Myeongjo',serif;--wh:700
+}
+html[data-theme=paper] .c,html[data-theme=paper] .day{border:0;border-bottom:1px solid #dcdcdc;padding:.95rem .25rem;margin-bottom:0}
+html[data-theme=paper] .day.today{border:0;border-bottom:1px solid #dcdcdc}
+html[data-theme=paper] .day.sp,html[data-theme=paper] .day.cx{background:transparent}
+html[data-theme=paper] .tg{background:none;border:1px solid currentColor;padding:.05rem .45rem}
+html[data-theme=paper] .tg.gen{color:var(--gen)}
+html[data-theme=paper] .tg.cart{color:var(--cart)}
+html[data-theme=paper] .tg.grp{color:var(--grp)}
+html[data-theme=paper] .day.sp .tag{background:#7a5c00}
+html[data-theme=paper] .strip{grid-gap:0;gap:0;border-top:2px solid #111;border-bottom:1px solid #111}
+html[data-theme=paper] .strip button{border-radius:0;background:transparent}
+html[data-theme=paper] .strip button.on{background:#111;color:#fff}
+html[data-theme=paper] .ttl{border-bottom:2px solid #111;padding-bottom:.45rem;margin-bottom:0;font-size:1.25rem}
+html[data-theme=paper] .wk{color:#111;font-family:var(--font-h);font-size:1rem;border-bottom:2px solid #111;padding-bottom:.35rem;margin-bottom:0}
+html[data-theme=paper] .wk i{display:none}
+html[data-theme=paper] .tog{border:1px solid #111;border-radius:0;padding:0}
+html[data-theme=paper] .tog button{border-radius:0;box-shadow:none}
+html[data-theme=paper] .tog button+button{margin-left:0}
+html[data-theme=paper] .ppl span{background:none;border:1px solid #c9c9c9;border-radius:2px}
+html[data-theme=paper] .ppl span.me{background:#c8102e;border-color:#c8102e}
+html[data-theme=paper] .nt{border-radius:0;border-width:1px 0;border-style:solid;border-color:#111}
+html[data-theme=paper] .my{border-radius:0}
+html[data-theme=paper] .my-b{background:#c8102e;color:#fff}
+html[data-theme=paper] .gcard{border:0;border-top:2px solid #111;border-bottom:1px solid #111}
+html[data-theme=paper] .tabs{border-top-width:2px}
+html[data-theme=paper] .tabs button{border-radius:0}
+html[data-theme=paper] .sum{border-radius:0}
+html[data-theme=paper] .hero h1{font-size:1.75rem}
+
+/* ---------- navy: 확정안. 화이트 블루의 흰 바탕과 여백에, 파랑 대신 네이비 ---------- */
+html[data-theme=navy]{
+  --bg0:#e5e8eb;--bg:#f2f4f6;--card:#ffffff;--card2:#ffffff;--card2-bd:transparent;
+  --ink:#191f28;--sub:#4e5968;--sub2:#4e5968;--mute:#6b7684;--faint:#6b7684;
+  --line:#e5e8eb;--line2:#f2f4f6;--rule:#dfe4ea;--link:#1f3f73;
+  --pri:#254b85;--pril:#e9eef6;--on-pril:#1f3f73;--open:#f4f7fb;
+  --gen:#254b85;--cart:#c2652a;--grp:#a87300;
+  --hero-bg:#1c355e;--hero-r:24px;
+  --hero-g:linear-gradient(180deg,rgba(15,30,60,.05) 0%,rgba(15,30,60,.2) 35%,rgba(15,30,60,.7) 62%,rgba(15,30,60,.9) 100%);
+  --seg:#e5e8eb;--seg-on-ink:#1f3f73;--seg-ink:#6b7684;--chip-bd:#d1d6db;
+  --note-bg:#fff8e1;--note-bd:transparent;--note-ink:#7a5200;
+  --cx-bg:#fff0f1;--cx-bd:transparent;--cx-ink:#c81e2d;--cx-tag:#d92b3a;
+  --tab-bd:#eef0f2;--tab-ink:#6b7684;--tab-on:#1f3f73;--tab-on-bg:transparent;
+  --r:20px;--r-s:10px;--sh:none;--sh2:none;--sh-tab:none;--wh:700;--ls:-.02em
+}
+/* 머리 사진 높이: 폰에서 약 208px (가로 대 세로 16:9 근처). 글씨를 키워도 사진은 같이 커지지 않게 맞춤 */
+html[data-theme=navy] .hero{margin:.65rem .75rem 0;min-height:13rem}
+html.fs1[data-theme=navy] .hero{min-height:11.25rem}
+html.fs2[data-theme=navy] .hero{min-height:10rem}
+html[data-theme=navy] .tg.gen{background:#e9eef6;color:#1f3f73}
+html[data-theme=navy] .tg.cart{background:#fdeee3;color:#a64b12}
+html[data-theme=navy] .tg.grp{background:#fbf1d5;color:#7a5200}
+html[data-theme=navy] .strip button{background:transparent}
+html[data-theme=navy] .strip button.on{background:var(--pri)}
+html[data-theme=navy] .day.sp .tag{background:#a87300}

@@ -21,7 +21,9 @@ window.UID_CONFIG = {
       cardsGid: '965081528', cardsRange: 'A1:F20'
     },
     /* 회중 명단: A열 이름, B열 전시대(승인된 분은 O). 설정의 '내 이름' 목록과 전시대 탭의 이름 목록이 여기서 나옵니다 */
-    roster: { id: '1k2AXwc-aVwY6uuHnDPsrPFNTN6sB7aY0E8PhR0wQceE' }
+    roster: { id: '1k2AXwc-aVwY6uuHnDPsrPFNTN6sB7aY0E8PhR0wQceE' },
+    /* 주말 인도자: A열 날짜, C열 인도자. 토요일과 일요일은 이 시트에 적힌 이름이 주간 표보다 우선합니다 */
+    weekend: { id: '10oS4AdKGHhe41qeWcMcCirbzSCdEfJPx-Y4Y7Y9eg2g' }
   },
 
   /*

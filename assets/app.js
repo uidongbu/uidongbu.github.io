@@ -14,6 +14,7 @@
   var KEY = { cache: 'uid.cache.v1', me: 'uid.me', mine: 'uid.mine', fs: 'uid.fs' };
   var KEYS = ['week', 'exc', 'cart', 'grp', 'cards'];
   if (SH.roster && SH.roster.id) KEYS.push('roster');
+  if (SH.weekend && SH.weekend.id) KEYS.push('wkend');
 
   /* ---------- 작은 도구들 ---------- */
   function $(id) { return document.getElementById(id); }
@@ -69,8 +70,8 @@
   }
 
   /* ---------- 상태 ---------- */
-  var S = { week: null, exc: null, cart: null, grp: null, cards: null, roster: null };
-  var META = { week: {}, exc: {}, cart: {}, grp: {}, cards: {}, roster: {} };
+  var S = { week: null, exc: null, cart: null, grp: null, cards: null, roster: null, wkend: null };
+  var META = { week: {}, exc: {}, cart: {}, grp: {}, cards: {}, roster: {}, wkend: {} };
   var UI = { tab: 'home', sel: 0, mine: false, me: '', fs: 0, pick: false, open: {}, sheet: false };
   var loading = 0, lastLoad = 0, deferred = null, CD = null;
 
@@ -174,13 +175,24 @@
     return { all: all, cart: cart };
   }
 
+  /* 주말 인도자: A 날짜, C 인도자. 날짜가 적혀 있으면 인도자 칸이 비어 있어도 '아직 미정'으로 기억합니다 */
+  function pWkend(x) {
+    var map = {};
+    x.table.rows.forEach(function (r) {
+      var c = r.c || [], n = ser(cv(c[0]));
+      if (n) map[n] = trim(ct(c[1]));
+    });
+    return map;
+  }
+
   function fromDate() {
     var t0 = new Date(Date.now() + 9 * 3600000 - 7 * 86400000);
     return t0.getUTCFullYear() + '-' + pad(t0.getUTCMonth() + 1) + '-' + pad(t0.getUTCDate());
   }
   function sources() {
-    var g = SH.general, c = SH.cart, p = SH.group, r = SH.roster || {};
+    var g = SH.general, c = SH.cart, p = SH.group, r = SH.roster || {}, w = SH.weekend || {};
     return {
+      wkend: { id: w.id, q: 'headers=1&tq=' + encodeURIComponent('select A,C'), parse: pWkend },
       roster: { id: r.id, q: 'headers=1&tq=' + encodeURIComponent('select A,B'), parse: pRoster },
       week: { id: g.id, q: 'sheet=' + encodeURIComponent(g.weekTab) + '&headers=1', parse: pWeek },
       exc: { id: g.id, q: 'sheet=' + encodeURIComponent(g.excTab) + '&headers=1', parse: pExc },
@@ -246,6 +258,10 @@
   }
   function isMe(n) { return !!UI.me && !!n && ckey(n) === ckey(UI.me); }
   function shown(n) { return rx().name[ckey(n)] || trim(n); }
+  /* 인도자 칸에 이름을 둘 이상 적은 경우(쉼표, 가운뎃점, 빗금)에도 내 이름을 찾습니다 */
+  function leadMine(s) {
+    return !!UI.me && String(s || '').split(/[,·\/]/).some(function (n) { return isMe(trim(n)); });
+  }
 
   /* ---------- 계산 ---------- */
   function has(d) { return isMe(d.lead) || d.ppl.some(function (n) { return isMe(n); }); }
@@ -295,6 +311,34 @@
     return withSched(out, seen);
   }
 
+  /*
+   * 그날의 일반 봉사.
+   * 토요일과 일요일은 '주말 인도자' 시트에 그 날짜가 있으면 거기 적힌 인도자를 씁니다 (비어 있으면 아직 미정).
+   * 시트에 그 날짜가 없을 때만 주간 표의 인도자를 씁니다.
+   */
+  function genItems(n, I) {
+    var out = [], w = S.wkend;
+    var listed = (I.w === 0 || I.w === 6) && !!w && Object.prototype.hasOwnProperty.call(w, n);
+    (S.week || []).forEach(function (r) {
+      if (r.wd === WD.charAt(I.w)) out.push({ type: 'gen', tag: '일반 봉사', tm: r.t, h: r.k, place: r.p, lead: listed ? w[n] : r.l });
+    });
+    return out;
+  }
+  function second(I) { return I.w === 0 && I.d >= 8 && I.d <= 14; }
+  /* 내가 인도하는 일반 봉사: 오늘부터 60일 안에서 가까운 순서로 세 번까지 */
+  function myLeads() {
+    var out = [], T = todayN();
+    if (!UI.me || !S.week) return out;
+    for (var k = 0; k < 60 && out.length < 3; k++) {
+      var I = info(T + k);
+      if (second(I)) continue;
+      genItems(T + k, I).forEach(function (x) {
+        if (out.length < 3 && leadMine(x.lead)) out.push({ k: k, n: T + k, I: I, x: x });
+      });
+    }
+    return out;
+  }
+
   /* 오늘부터 7일 치 전체 봉사 */
   function homeDays() {
     var T = todayN(), days = [];
@@ -302,17 +346,14 @@
       (function (n) {
         var I = info(n), items = [], notes = [];
         (S.exc || []).forEach(function (e) { if (e.n === n) notes.push(e.t); });
-        var second = I.w === 0 && I.d >= 8 && I.d <= 14;
-        if (second) {
+        if (second(I)) {
           var g = S.grp, txt = '';
           if (g && g.date && g.date.m === I.m && g.date.d === I.d) {
             txt = g.rows.map(function (r) { return r.no + ' ' + r.place; }).join(', ');
           }
           items.push({ type: 'grp', tag: '집단 봉사', tm: '집회 후', h: '집단별 장소로', s: txt, go: 'group' });
         } else {
-          (S.week || []).forEach(function (r) {
-            if (r.wd === WD.charAt(I.w)) items.push({ type: 'gen', tag: '일반 봉사', tm: r.t, h: r.k, place: r.p, lead: r.l });
-          });
+          items = items.concat(genItems(n, I));
         }
         (S.cart || []).forEach(function (c) {
           if (c.n !== n || c.k === '특별' || c.k === '주차') return;
@@ -382,7 +423,7 @@
     var h = '<div class="c ' + x.type + (x.cx ? ' cx' : '') + '"><span class="tg ' + x.type + '">' + x.tag + '</span><span class="tm">' + esc(x.tm) + '</span><div class="h">' + esc(x.h) + '</div>';
     var s = [];
     if (x.place) s.push(esc(x.place));
-    if (x.lead) s.push('인도 <em' + (isMe(x.lead) ? ' class="me"' : '') + '>' + esc(x.lead) + '</em>');
+    if (x.lead) s.push('인도 <em' + (leadMine(x.lead) ? ' class="me"' : '') + '>' + esc(x.lead) + '</em>');
     if (x.s) s.push(esc(x.s));
     if (s.length) h += '<div class="s">' + s.join(', ') + '</div>';
     if (x.ppl && x.ppl.length) {
@@ -394,21 +435,38 @@
     return h + '</div>';
   }
 
-  function myNextHtml() {
-    if (!UI.me || !S.cart) return '';
+  function whenTxt(diff) { return diff === 0 ? '오늘' : diff === 1 ? '내일' : diff + '일 후'; }
+  function dayTxt(I) { return I.m + '/' + I.d + ' (' + WD.charAt(I.w) + ')'; }
+  /* 다음 전시대 */
+  function myCartCard() {
+    if (!UI.me || !S.cart) return null;
     var list = cartDays(), T = todayN();
     for (var i = 0; i < list.length; i++) {
       var d = list[i];
       if (d.k === '일반' && has(d)) {
-        var diff = d.n - T, when = diff === 0 ? '오늘' : diff === 1 ? '내일' : diff + '일 후';
-        return '<button type="button" class="my" data-act="gomine"><span class="my-l">' + esc(UI.me) + ' 님의 다음 전시대</span><span class="my-b">' + when + '</span><span class="my-d">' + d.m + '/' + d.d + ' (' + d.w + ') ' + esc(d.t) + '</span><span class="my-p">' + esc(d.p) + '</span></button>';
+        return { n: d.n, o: 1, h: '<button type="button" class="my" data-act="gomine"><span class="my-l">' + esc(UI.me) + ' 님의 다음 전시대</span><span class="my-b">' + whenTxt(d.n - T) + '</span><span class="my-d">' + d.m + '/' + d.d + ' (' + d.w + ') ' + esc(d.t) + '</span><span class="my-p">' + esc(d.p) + '</span></button>' };
       }
     }
-    return '';
+    return null;
+  }
+  /* 다음 인도. 일주일 안이면 누를 때 그날 일정으로 갑니다 */
+  function myLeadCard() {
+    var L = myLeads();
+    if (!L.length) return null;
+    var a = L[0], near = a.k < 7;
+    var h = (near ? '<button type="button" data-i="' + a.k + '"' : '<div') + ' class="my lead"><span class="my-l">' + esc(UI.me) + ' 님의 다음 인도</span><span class="my-b">' + whenTxt(a.k) + '</span><span class="my-d">' + dayTxt(a.I) + ' ' + esc(a.x.tm) + '</span><span class="my-p">' + esc(a.x.h) + (a.x.place ? ', ' + esc(a.x.place) : '') + '</span>';
+    if (L.length > 1) h += '<span class="my-n">그다음 ' + L.slice(1).map(function (b) { return dayTxt(b.I); }).join(', ') + '</span>';
+    return { n: a.n, o: 0, h: h + (near ? '</button>' : '</div>') };
+  }
+  function myBoxHtml() {
+    var cs = [];
+    [myLeadCard(), myCartCard()].forEach(function (c) { if (c) cs.push(c); });
+    cs.sort(function (a, b) { return a.n - b.n || a.o - b.o; });
+    return cs.map(function (c) { return c.h; }).join('');
   }
 
   function renderHome(days) {
-    $('mybox').innerHTML = myNextHtml();
+    $('mybox').innerHTML = myBoxHtml();
     if (!days) {
       var T = todayN(), sh = '';
       for (var k = 0; k < 7; k++) {
@@ -558,7 +616,7 @@
     } else {
       h += '<p class="sh-d">명단을 불러오면 이름을 고를 수 있습니다.</p>';
     }
-    h += '<p class="sh-d">이름을 골라 두면 일정에서 내 이름이 진하게 표시됩니다. 전시대 봉사를 하시는 분은 첫 화면에 다음 전시대 배정도 나옵니다. 이름은 이 폰에만 저장됩니다.</p></div>';
+    h += '<p class="sh-d">이름을 골라 두면 일정에서 내 이름이 진하게 표시됩니다. 인도를 맡은 분은 첫 화면에 다음 인도 날짜가, 전시대 봉사를 하시는 분은 다음 전시대 배정이 나옵니다. 이름은 이 폰에만 저장됩니다.</p></div>';
     if (!isStandalone()) {
       h += '<div class="sh-s"><div class="sh-t">홈 화면에 추가</div>';
       if (deferred) h += '<button type="button" class="btn" data-act="install" style="margin-top:0">앱처럼 설치하기</button>';

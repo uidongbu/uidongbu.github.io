@@ -323,7 +323,7 @@
     } else if (x.type === 'cart' && !x.cx && !x.lead) {
       h += '<div class="em">배정 준비 중</div>';
     }
-    if (x.go === 'group') h += '<button type="button" class="lnk" data-tab="group">집단별 장소와 화장실 보기</button>';
+    if (x.go === 'group') h += '<button type="button" class="lnk" data-tab="group">집단 봉사 정보 확인</button>';
     return h + '</div>';
   }
 

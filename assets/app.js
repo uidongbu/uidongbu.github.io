@@ -13,6 +13,7 @@
   var TABS = ['home', 'cart', 'group'];
   var KEY = { cache: 'uid.cache.v1', me: 'uid.me', mine: 'uid.mine', fs: 'uid.fs' };
   var KEYS = ['week', 'exc', 'cart', 'grp', 'cards'];
+  if (SH.roster && SH.roster.id) KEYS.push('roster');
 
   /* ---------- 작은 도구들 ---------- */
   function $(id) { return document.getElementById(id); }
@@ -68,8 +69,8 @@
   }
 
   /* ---------- 상태 ---------- */
-  var S = { week: null, exc: null, cart: null, grp: null, cards: null };
-  var META = { week: {}, exc: {}, cart: {}, grp: {}, cards: {} };
+  var S = { week: null, exc: null, cart: null, grp: null, cards: null, roster: null };
+  var META = { week: {}, exc: {}, cart: {}, grp: {}, cards: {}, roster: {} };
   var UI = { tab: 'home', sel: 0, mine: false, me: '', fs: 0, pick: false, open: {}, sheet: false };
   var loading = 0, lastLoad = 0, deferred = null, CD = null;
 
@@ -160,13 +161,27 @@
     return map;
   }
 
+  /* 회중 명단: A 이름, B 전시대 승인 표시(O). 비어 있거나 X 면 승인되지 않은 것으로 봅니다 */
+  function pRoster(x) {
+    var all = [], cart = [], seen = {};
+    x.table.rows.forEach(function (r) {
+      var c = r.c || [], n = trim(ct(c[0])), v = c[1] ? c[1].v : null, t = trim(ct(c[1])).toLowerCase();
+      if (!n || n === '이름' || seen[n]) return;
+      seen[n] = 1;
+      all.push(n);
+      if (v === true || (t && v !== false && !/^(x|n|no|false|아니오|-|✕|×)$/.test(t))) cart.push(n);
+    });
+    return { all: all, cart: cart };
+  }
+
   function fromDate() {
     var t0 = new Date(Date.now() + 9 * 3600000 - 7 * 86400000);
     return t0.getUTCFullYear() + '-' + pad(t0.getUTCMonth() + 1) + '-' + pad(t0.getUTCDate());
   }
   function sources() {
-    var g = SH.general, c = SH.cart, p = SH.group;
+    var g = SH.general, c = SH.cart, p = SH.group, r = SH.roster || {};
     return {
+      roster: { id: r.id, q: 'headers=1&tq=' + encodeURIComponent('select A,B'), parse: pRoster },
       week: { id: g.id, q: 'sheet=' + encodeURIComponent(g.weekTab) + '&headers=1', parse: pWeek },
       exc: { id: g.id, q: 'sheet=' + encodeURIComponent(g.excTab) + '&headers=1', parse: pExc },
       cart: { id: c.id, q: 'gid=' + c.inputGid + '&headers=0&tq=' + encodeURIComponent("select A,B,C,D,E,F where B >= date '" + fromDate() + "' limit 300"), parse: pCart },
@@ -200,8 +215,40 @@
     render();
   }
 
+  /* ---------- 이름 맞추기 ---------- */
+  /* 띄어쓰기와 영문 대소문자 차이는 같은 이름으로 봅니다 (김순옥a = 김순옥A) */
+  function nk(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toUpperCase(); }
+  var RXC = null, RXS = null;
+  function rx() {
+    if (RXC && RXS === S.roster) return RXC;
+    var r = S.roster, o = { ok: !!(r && r.all && r.all.length), all: [], name: {}, cart: {}, memo: {} };
+    if (o.ok) {
+      r.all.forEach(function (n) { var k = nk(n); if (k && !o.name[k]) { o.name[k] = n; o.all.push(n); } });
+      (r.cart || []).forEach(function (n) { o.cart[nk(n)] = 1; });
+    }
+    RXS = S.roster; RXC = o;
+    return o;
+  }
+  /*
+   * 배정표에 적힌 이름을 명단의 이름과 잇습니다.
+   * 명단에는 '김순옥A', '김순옥B' 처럼 영문자로 구분해 두었는데 배정표에는 '김순옥'이라고만 적힌 경우,
+   * 그 이름으로 전시대 승인된 분이 한 분뿐이면 그분으로 봅니다.
+   */
+  function ckey(n) {
+    var o = rx(), k = nk(n);
+    if (!k || !o.ok || o.name[k]) return k;
+    if (o.memo[k] != null) return o.memo[k];
+    var cand = [], ok = [];
+    for (var x in o.name) {
+      if (x.length === k.length + 1 && x.indexOf(k) === 0 && /[A-Z]$/.test(x)) { cand.push(x); if (o.cart[x]) ok.push(x); }
+    }
+    return (o.memo[k] = ok.length === 1 ? ok[0] : (cand.length === 1 ? cand[0] : k));
+  }
+  function isMe(n) { return !!UI.me && !!n && ckey(n) === ckey(UI.me); }
+  function shown(n) { return rx().name[ckey(n)] || trim(n); }
+
   /* ---------- 계산 ---------- */
-  function has(d) { return !!UI.me && (d.lead === UI.me || d.ppl.indexOf(UI.me) >= 0); }
+  function has(d) { return isMe(d.lead) || d.ppl.some(function (n) { return isMe(n); }); }
 
   /* 오늘부터 마지막으로 배정된 날까지의 전시대 일정 */
   function cartDays() {
@@ -219,13 +266,33 @@
     CD = out.slice(0, last + 1);
     return CD;
   }
-  function allNames() {
-    var all = {};
+  function sortKo(a) { return a.sort(function (x, y) { return x.localeCompare(y, 'ko'); }); }
+  /* 배정표에 실제로 이름이 올라 있는 분들 */
+  function schedNames() {
+    var seen = {}, out = [];
     cartDays().forEach(function (d) {
-      d.ppl.forEach(function (n) { all[n] = 1; });
-      if (d.lead) all[d.lead] = 1;
+      (d.lead ? [d.lead] : []).concat(d.ppl).forEach(function (n) {
+        var k = ckey(n);
+        if (k && !seen[k]) { seen[k] = 1; out.push(shown(n)); }
+      });
     });
-    return Object.keys(all).sort(function (a, b) { return a.localeCompare(b, 'ko'); });
+    return out;
+  }
+  function withSched(out, seen) {
+    schedNames().forEach(function (n) { var k = ckey(n); if (!seen[k]) { seen[k] = 1; out.push(n); } });
+    return sortKo(out);
+  }
+  /* 전시대 탭의 이름 목록: 명단에서 전시대 승인된 분. 배정표에 이미 이름이 올라 있는 분도 넣습니다 */
+  function cartNames() {
+    var o = rx(), seen = {}, out = [];
+    if (o.ok) o.all.forEach(function (n) { var k = nk(n); if (o.cart[k]) { seen[k] = 1; out.push(n); } });
+    return withSched(out, seen);
+  }
+  /* 설정 창의 이름 목록: 회중 전체. 명단을 아직 못 읽었으면 배정표에 있는 이름만 */
+  function allNames() {
+    var o = rx(), seen = {}, out = [];
+    if (o.ok) o.all.forEach(function (n) { seen[nk(n)] = 1; out.push(n); });
+    return withSched(out, seen);
   }
 
   /* 오늘부터 7일 치 전체 봉사 */
@@ -315,11 +382,11 @@
     var h = '<div class="c ' + x.type + (x.cx ? ' cx' : '') + '"><span class="tg ' + x.type + '">' + x.tag + '</span><span class="tm">' + esc(x.tm) + '</span><div class="h">' + esc(x.h) + '</div>';
     var s = [];
     if (x.place) s.push(esc(x.place));
-    if (x.lead) s.push('인도 <em' + (x.lead === UI.me ? ' class="me"' : '') + '>' + esc(x.lead) + '</em>');
+    if (x.lead) s.push('인도 <em' + (isMe(x.lead) ? ' class="me"' : '') + '>' + esc(x.lead) + '</em>');
     if (x.s) s.push(esc(x.s));
     if (s.length) h += '<div class="s">' + s.join(', ') + '</div>';
     if (x.ppl && x.ppl.length) {
-      h += '<div class="pp">' + x.ppl.map(function (n) { return n === UI.me ? '<b class="me">' + esc(n) + '</b>' : esc(n); }).join(', ') + '</div>';
+      h += '<div class="pp">' + x.ppl.map(function (n) { return isMe(n) ? '<b class="me">' + esc(n) + '</b>' : esc(n); }).join(', ') + '</div>';
     } else if (x.type === 'cart' && !x.cx && !x.lead) {
       h += '<div class="em">배정 준비 중</div>';
     }
@@ -365,10 +432,19 @@
     $('hlist').innerHTML = h;
   }
 
-  function chipsHtml() {
-    return allNames().map(function (n) {
-      return '<button type="button" class="' + (n === UI.me ? 'on' : '') + '" data-n="' + esc(n) + '">' + esc(n) + '</button>';
-    }).join('');
+  /* 이름 단추들. 이름이 많으면 첫소리(ㄱ, ㄴ, ㅂ…)별로 묶어서 찾기 쉽게 합니다 */
+  var CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  function cho(n) {
+    var c = String(n).charCodeAt(0) - 0xAC00;
+    return c >= 0 && c < 11172 ? CHO.charAt(Math.floor(c / 588)) : '그 밖';
+  }
+  function chipsHtml(list) {
+    var h = '', last = null, grp = list.length > 24;
+    list.forEach(function (n) {
+      if (grp) { var g = cho(n); if (g !== last) { h += '<i>' + g + '</i>'; last = g; } }
+      h += '<button type="button" class="' + (isMe(n) ? 'on' : '') + '" data-n="' + esc(n) + '">' + esc(n) + '</button>';
+    });
+    return h;
   }
 
   function renderCart() {
@@ -378,9 +454,9 @@
     var days = cartDays(), mineList = UI.me ? days.filter(has) : [], mb = '';
     if (UI.mine) {
       if (UI.me && !UI.pick) {
-        mb = '<div class="sum"><span>' + esc(UI.me) + ' 님, 앞으로 ' + mineList.length + '번 있습니다</span><button type="button" data-act="pick">이름 바꾸기</button></div>';
+        mb = '<div class="sum"><span>' + esc(UI.me) + ' 님, ' + (mineList.length ? '앞으로 ' + mineList.length + '번 있습니다' : '앞으로 배정이 없습니다') + '</span><button type="button" data-act="pick">이름 바꾸기</button></div>';
       } else {
-        mb = '<div class="hint">내 이름을 한 번 눌러 두면 이 폰이 기억합니다</div><div class="names">' + chipsHtml() + '</div>';
+        mb = '<div class="hint">내 이름을 한 번 눌러 두면 이 폰이 기억합니다</div><div class="names">' + chipsHtml(cartNames()) + '</div>';
       }
     }
     $('mineBox').innerHTML = mb;
@@ -391,12 +467,15 @@
       var tag = d.k === '특별' ? '전시대 쉼' : d.k === '취소' ? '취소' : (d.today ? '오늘' : '');
       h += '<div class="' + cls + '"><div class="top"><span class="date">' + d.m + '/' + d.d + ' (' + d.w + ')</span>' + (d.k === '일반' ? '<span class="time">' + esc(d.t) + '</span>' : '') + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</div><div class="place">' + esc(d.p) + '</div>';
       if (d.k === '일반') {
-        if (d.lead) h += '<div class="lead">인도 <em' + (d.lead === UI.me ? ' class="me"' : '') + '>' + esc(d.lead) + '</em></div>';
-        h += d.ppl.length ? '<div class="ppl">' + d.ppl.map(function (n) { return '<span' + (n === UI.me ? ' class="me"' : '') + '>' + esc(n) + '</span>'; }).join('') + '</div>' : '<div class="em">배정 준비 중</div>';
+        if (d.lead) h += '<div class="lead">인도 <em' + (isMe(d.lead) ? ' class="me"' : '') + '>' + esc(d.lead) + '</em></div>';
+        h += d.ppl.length ? '<div class="ppl">' + d.ppl.map(function (n) { return '<span' + (isMe(n) ? ' class="me"' : '') + '>' + esc(n) + '</span>'; }).join('') + '</div>' : '<div class="em">배정 준비 중</div>';
       }
       h += '</div>';
     });
-    if (!h) h = '<div class="load">' + (UI.mine ? (UI.me ? '앞으로 배정된 일정이 없습니다.' : '위에서 내 이름을 눌러 주세요.') : '다음 배정이 정해지면 여기에 나옵니다.') + '</div>';
+    if (!h) {
+      var msg = UI.mine ? (UI.me ? '' : '위에서 내 이름을 눌러 주세요.') : '다음 배정이 정해지면 여기에 나옵니다.';
+      h = msg ? '<div class="load">' + msg + '</div>' : '';
+    }
     $('clist').innerHTML = h;
   }
 
@@ -474,12 +553,12 @@
     h += '<div class="sh-s"><div class="sh-t">내 이름</div>';
     if (UI.me && !UI.pick) {
       h += '<div class="sum"><span>' + esc(UI.me) + '</span><button type="button" data-act="pick">바꾸기</button><button type="button" data-act="clearme">지우기</button></div>';
-    } else if (S.cart && allNames().length) {
-      h += '<div class="names">' + chipsHtml() + '</div>';
+    } else if (allNames().length) {
+      h += '<div class="names">' + chipsHtml(allNames()) + '</div>';
     } else {
-      h += '<p class="sh-d">전시대 배정표를 불러오면 이름을 고를 수 있습니다.</p>';
+      h += '<p class="sh-d">명단을 불러오면 이름을 고를 수 있습니다.</p>';
     }
-    h += '<p class="sh-d">이름을 골라 두면 첫 화면에 내 다음 전시대 배정이 나오고, 일정에서 내 이름이 진하게 표시됩니다. 이름은 이 폰에만 저장됩니다.</p></div>';
+    h += '<p class="sh-d">이름을 골라 두면 일정에서 내 이름이 진하게 표시됩니다. 전시대 봉사를 하시는 분은 첫 화면에 다음 전시대 배정도 나옵니다. 이름은 이 폰에만 저장됩니다.</p></div>';
     if (!isStandalone()) {
       h += '<div class="sh-s"><div class="sh-t">홈 화면에 추가</div>';
       if (deferred) h += '<button type="button" class="btn" data-act="install" style="margin-top:0">앱처럼 설치하기</button>';

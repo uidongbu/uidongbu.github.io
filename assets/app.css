@@ -85,6 +85,8 @@ em.me,b.me,.s em.me,.lead em.me{background:var(--me-bg);color:var(--me-ink);bord
 .names{margin:-3px}
 .names button{display:inline-block;margin:3px;border:1px solid var(--chip-bd);background:var(--chip);border-radius:var(--r-pill);padding:.35rem .8rem;font-size:.9375rem;font-weight:600;min-height:2.4rem}
 .names button.on{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+.names i{display:block;font-style:normal;font-size:.9375rem;font-weight:800;color:var(--sub);margin:.65rem 4px .15rem}
+.names i:first-child{margin-top:.15rem}
 .sum{display:flex;align-items:center;margin-top:.5rem;background:var(--pril);color:var(--on-pril);border-radius:12px;padding:.6rem .9rem;font-size:1rem;font-weight:800}
 .sum span{flex:1}
 .sum button{flex:0 0 auto;border:1px solid var(--chip-bd);background:var(--chip);color:var(--on-pril);border-radius:var(--r-pill);font-size:.8125rem;font-weight:800;padding:.3rem .75rem;margin-left:.5rem;min-height:2.2rem;white-space:nowrap}

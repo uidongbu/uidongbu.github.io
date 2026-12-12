@@ -19,7 +19,9 @@ window.UID_CONFIG = {
       id: '1AqpxE7lq0JajrzfJsemjJSCfYDsY0O4gwIVa-l4Aqmc',
       mainGid: '562674233', mainRange: 'A2:B8',
       cardsGid: '965081528', cardsRange: 'A1:F20'
-    }
+    },
+    /* 회중 명단: A열 이름, B열 전시대(승인된 분은 O). 설정의 '내 이름' 목록과 전시대 탭의 이름 목록이 여기서 나옵니다 */
+    roster: { id: '1k2AXwc-aVwY6uuHnDPsrPFNTN6sB7aY0E8PhR0wQceE' }
   },
 
   /*

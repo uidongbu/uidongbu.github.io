@@ -154,6 +154,13 @@ em.me,b.me,.s em.me,.lead em.me{background:var(--me-bg);color:var(--me-ink);bord
 .sh-t{font-size:.9375rem;font-weight:800;margin-bottom:.55rem}
 .sh-d{font-size:.8125rem;color:var(--mute);margin-top:.55rem;line-height:1.65}
 .sh-s .sum{margin-top:0}
+.sh-n{font-size:.9375rem;line-height:1.65;margin-bottom:.35rem}
+a.btn{text-decoration:none;line-height:1.5;box-sizing:border-box}
+.steps{list-style:none;margin:.75rem 0 0;padding:0}
+.steps li{display:flex;align-items:flex-start;padding:.4rem 0;font-size:.9375rem;line-height:1.65}
+.steps .n{flex:none;width:1.65rem;height:1.65rem;margin:.02rem .6rem 0 0;border-radius:50%;background:var(--pril);color:var(--on-pril);font-size:.875rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+.steps b,.sh-n b,.sh-d b{font-weight:800;color:var(--ink)}
+.steps svg,.sh-d svg{width:1.2em;height:1.2em;vertical-align:-.22em;color:var(--on-pril)}
 .seg{display:flex;background:var(--seg);border-radius:12px;padding:4px}
 .seg button{flex:1;border:0;background:transparent;border-radius:9px;min-height:2.8rem;font-size:.9375rem;font-weight:800;color:var(--seg-ink)}
 .seg button.on{background:var(--seg-on);color:var(--seg-on-ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}

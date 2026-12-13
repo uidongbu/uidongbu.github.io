@@ -594,13 +594,117 @@
   function isStandalone() {
     return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
   }
-  function installHelp() {
+  /* ---------- 홈 화면에 추가 ----------
+   * 크롬 계열은 버튼 한 번으로 설치 창을 띄울 수 있습니다 (beforeinstallprompt).
+   * 사파리, 그리고 카카오톡이나 네이버 같은 앱 속 화면은 사이트가 설치 창을 띄울 수 없습니다.
+   * 그래서 그 브라우저에 맞는 순서를 보여 주거나, 바깥 브라우저로 여는 버튼을 보여 줍니다.
+   */
+  var SV = '<svg viewBox="0 0 24 24" aria-hidden="true">', ST = ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+  var IC = {
+    share: SV + '<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"' + ST + '</svg>',
+    dots: SV + '<g fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></svg>',
+    vdots: SV + '<g fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></g></svg>',
+    lines: SV + '<path d="M4 7h16M4 12h16M4 17h16"' + ST + '</svg>',
+    plus: SV + '<path d="M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4zM12 8.5v7M8.5 12h7"' + ST + '</svg>'
+  };
+  function envInfo() {
     var ua = navigator.userAgent || '';
-    if (/KAKAOTALK/i.test(ua)) return '카카오톡 안에서는 추가할 수 없습니다. 화면 아래나 위의 메뉴에서 "다른 브라우저로 열기"를 누른 다음, 그 브라우저에서 추가해 주세요.';
-    if (/iPhone|iPad|iPod/i.test(ua)) return '사파리 아래쪽의 공유 버튼(네모에서 화살표가 올라가는 모양)을 누르고 "홈 화면에 추가"를 고르면, 앱처럼 아이콘이 생깁니다.';
-    if (/Android/i.test(ua)) return '크롬 오른쪽 위 메뉴(점 세 개)에서 "홈 화면에 추가"를 고르면, 앱처럼 아이콘이 생깁니다.';
-    return '브라우저 메뉴에서 "홈 화면에 추가" 또는 "앱 설치"를 고르면 아이콘이 생깁니다.';
+    var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var and = /Android/i.test(ua);
+    var app = '', br = '';
+    if (/KAKAOTALK/i.test(ua)) app = 'kakao';
+    else if (/NAVER\(inapp/i.test(ua)) app = 'naver';
+    else if (/\bLine\/|FBAN|FBAV|FB_IAB|Instagram|BAND\/|DaumApps/i.test(ua)) app = 'inapp';
+    else if (and && /; wv\)/.test(ua)) app = 'inapp';
+    else if (ios && !/Safari\//i.test(ua)) app = 'inapp';      /* 아이폰 앱 속 화면은 Safari 표시가 없습니다 */
+    if (!app) {
+      if (ios) br = /CriOS|FxiOS|EdgiOS|Whale|OPiOS|OPT\//i.test(ua) ? 'other' : 'safari';
+      else if (and) br = /SamsungBrowser/i.test(ua) ? 'samsung' : /Chrome\//i.test(ua) && !/Whale\/|OPR\/|EdgA\//i.test(ua) ? 'chrome' : 'other';
+    }
+    var m = ua.match(/Version\/(\d+)/);
+    return { os: ios ? 'ios' : and ? 'and' : 'pc', app: app, br: br, sv: m ? +m[1] : 0 };
   }
+  /* 바깥 브라우저로 여는 주소. 열린 뒤 바로 추가 방법이 보이도록 install=1 을 붙입니다 */
+  function extUrl(E) {
+    var sch = location.protocol.replace(':', ''), u = location.host + location.pathname + '?install=1';
+    if (E.app === 'kakao') return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(sch + '://' + u);
+    if (E.os === 'and') return 'intent://' + u + '#Intent;scheme=' + sch + ';package=com.android.chrome;end';
+    return 'x-safari-' + sch + '://' + u;
+  }
+  function installGuide(E) {
+    function Q(t) { return '<b>' + t + '</b>'; }
+    var add = Q('홈 화면에 추가') + ' ' + IC.plus + '를 누릅니다.';
+    if (E.app) {
+      var who = E.app === 'kakao' ? '카카오톡' : E.app === 'naver' ? '네이버 앱' : '이 앱';
+      var to = E.os === 'ios' ? '사파리' : E.app === 'kakao' ? '다른 브라우저' : '크롬';
+      var tail = E.app === 'kakao' && E.os === 'ios' ? '버튼이 안 되면 화면 아래 오른쪽의 공유 버튼 ' + IC.share + '을 누르고 ' + Q('Safari') + '를 고릅니다.'
+        : E.app === 'kakao' ? '버튼이 안 되면 화면의 점 세 개 ' + IC.vdots + '를 누르고 ' + Q('다른 브라우저로 열기') + '를 고릅니다.'
+        : '버튼이 안 되면 이 화면의 메뉴에서 ' + Q('다른 브라우저로 열기') + '를 찾아 눌러 주세요.';
+      return {
+        note: who + ' 안에서는 홈 화면에 추가할 수 없습니다. 아래 버튼으로 ' + to + '에서 연 다음 추가해 주세요.',
+        ext: { label: to + (to === '크롬' ? '으로 열기' : '로 열기'), href: extUrl(E) },
+        tail: tail
+      };
+    }
+    var chrome = { label: '크롬으로 열기', href: extUrl(E), line: true };
+    if (E.os === 'ios' && E.br === 'safari') {
+      return {
+        steps: [
+          E.sv >= 26 ? '주소창 오른쪽의 점 세 개 ' + IC.dots + '를 누르고 ' + Q('공유') + '를 누릅니다. 공유 버튼 ' + IC.share + '이 바로 보이면 그것을 누릅니다.'
+            : '화면 아래의 공유 버튼 ' + IC.share + '을 누릅니다.',
+          '목록을 위로 밀어 ' + add,
+          '오른쪽 위의 ' + Q('추가') + '를 누릅니다.'
+        ],
+        tail: '목록에 "홈 화면에 추가"가 없으면 사파리 앱에서 이 주소를 직접 열어 주세요.'
+      };
+    }
+    if (E.os === 'ios') {
+      return {
+        steps: ['주소창 옆의 공유 버튼 ' + IC.share + '을 누릅니다.', '목록을 위로 밀어 ' + add, Q('추가') + '를 누릅니다.'],
+        tail: '잘 안 되면 사파리에서 이 주소를 열어 주세요.'
+      };
+    }
+    if (E.br === 'samsung') {
+      return {
+        steps: ['화면 아래 오른쪽의 메뉴 ' + IC.lines + '를 누릅니다.', Q('현재 페이지 추가') + '를 누릅니다.', Q('홈 화면') + '을 고르고 ' + Q('추가') + '를 누릅니다.'],
+        tail: '쉬운 사용 모드에서는 이 메뉴가 나오지 않을 수 있습니다. 그럴 때는 크롬에서 열어 추가해 주세요.',
+        ext: chrome
+      };
+    }
+    if (E.br === 'chrome') {
+      return {
+        steps: ['화면 위 오른쪽의 점 세 개 ' + IC.vdots + '를 누릅니다.', add, Q('설치') + '를 누릅니다.'],
+        tail: '이미 추가했다면 홈 화면이나 앱 목록에서 "봉사 계획표"를 찾아 보세요.'
+      };
+    }
+    if (E.os === 'and') {
+      return { steps: ['브라우저의 메뉴를 누릅니다.', add], tail: '메뉴에 없으면 크롬에서 열어 추가해 주세요.', ext: chrome };
+    }
+    return { steps: ['주소창 오른쪽 끝의 설치 아이콘을 누르거나, 브라우저 메뉴에서 ' + Q('앱 설치') + '를 고릅니다.'] };
+  }
+  function extBtn(x) { return '<a class="btn' + (x.line ? ' line' : '') + '" href="' + esc(x.href) + '">' + x.label + '</a>'; }
+  function installHtml() {
+    if (isStandalone()) return '';
+    var h = '<div class="sh-s" id="a2hs"><div class="sh-t">홈 화면에 추가</div>';
+    if (deferred) {
+      h += '<button type="button" class="btn" data-act="install" style="margin-top:0">홈 화면에 추가하기</button><p class="sh-d">누르면 앱처럼 아이콘이 생깁니다.</p>';
+      return h + '</div>';
+    }
+    var g = installGuide(envInfo());
+    if (g.note) {
+      h += '<p class="sh-n">' + g.note + '</p>' + extBtn(g.ext) + '<p class="sh-d">' + g.tail + '</p>';
+      return h + '</div>';
+    }
+    h += '<button type="button" class="btn" data-act="guide" style="margin-top:0" aria-expanded="' + (UI.guide ? 'true' : 'false') + '">' + (UI.guide ? '방법 접기' : '추가하는 방법 보기') + '</button>';
+    if (!UI.guide) return h + '<p class="sh-d">이 브라우저에서는 메뉴에서 직접 추가합니다. 버튼을 누르면 순서를 보여 드립니다.</p></div>';
+    h += '<ol class="steps">';
+    g.steps.forEach(function (t, i) { h += '<li><span class="n">' + (i + 1) + '</span><div>' + t + '</div></li>'; });
+    h += '</ol>';
+    if (g.tail) h += '<p class="sh-d">' + g.tail + '</p>';
+    if (g.ext) h += extBtn(g.ext);
+    return h + '</div>';
+  }
+  function showGuide() { var el = $('a2hs'); if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'nearest' }); } catch (e) { el.scrollIntoView(); } } }
   function renderSheet() {
     var h = '<div class="sh-h"><b>설정</b><button type="button" data-act="close">닫기</button></div>';
     h += '<div class="sh-s"><div class="sh-t">글씨 크기</div><div class="seg">';
@@ -617,11 +721,7 @@
       h += '<p class="sh-d">명단을 불러오면 이름을 고를 수 있습니다.</p>';
     }
     h += '<p class="sh-d">이름을 골라 두면 일정에서 내 이름이 진하게 표시됩니다. 배정이 있는 분은 첫 화면에 다음 배정이 나옵니다. 이름은 이 폰에만 저장됩니다.</p></div>';
-    if (!isStandalone()) {
-      h += '<div class="sh-s"><div class="sh-t">홈 화면에 추가</div>';
-      if (deferred) h += '<button type="button" class="btn" data-act="install" style="margin-top:0">앱처럼 설치하기</button>';
-      h += '<p class="sh-d"' + (deferred ? '' : ' style="margin-top:0"') + '>' + installHelp() + '</p></div>';
-    }
+    h += installHtml();
     h += '<div class="sh-s"><button type="button" class="btn" data-act="share" style="margin-top:0">주소 보내기</button><button type="button" class="btn line" data-act="refresh" style="margin-top:0">새로고침</button></div>';
     $('sheet').innerHTML = h;
   }
@@ -691,6 +791,7 @@
     else if (a === 'install') {
       if (deferred) { try { deferred.prompt(); } catch (e) {} deferred = null; closeSheet(); }
     }
+    else if (a === 'guide') { UI.guide = !UI.guide; renderSheet(); if (UI.guide) showGuide(); }
   }
   document.addEventListener('click', function (e) {
     var el;
@@ -713,6 +814,7 @@
   });
   window.addEventListener('pageshow', function (e) { if (e.persisted) render(); });
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; if (UI.sheet) renderSheet(); });
+  window.addEventListener('appinstalled', function () { deferred = null; toast('홈 화면에 추가했습니다'); if (UI.sheet) closeSheet(); });
 
   /* ---------- 시작 ---------- */
   UI.me = store.get(KEY.me) || '';
@@ -724,6 +826,13 @@
   if (TABS.indexOf(h0) >= 0) UI.tab = h0;
   render();
   loadAll();
+
+  /* 앱 속 화면에서 "사파리로 열기" 등을 눌러 넘어온 경우: 설정을 열고 추가 방법을 바로 보여 줍니다 */
+  if (/[?&]install=1/.test(location.search)) {
+    UI.guide = true;
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    setTimeout(function () { if (!isStandalone() && !UI.sheet) { openSheet(); showGuide(); } }, 500);
+  }
 
   /* 다른 탭 머리 사진을 미리 받아 두어 전환할 때 깜빡이지 않게 합니다 */
   setTimeout(function () {

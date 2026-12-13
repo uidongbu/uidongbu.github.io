@@ -106,7 +106,7 @@ em.me,b.me,.s em.me,.lead em.me{background:var(--me-bg);color:var(--me-ink);bord
 .lead{font-size:.9rem;color:var(--sub);margin-top:.35rem}
 .lead em{font-style:normal;font-weight:800;color:var(--on-pril)}
 .ppl{margin:.45rem -3px -3px}
-.ppl span{display:inline-block;margin:3px;background:var(--pril);border-radius:9px;padding:.2rem .6rem;font-size:.9375rem;font-weight:600}
+.ppl span{display:inline-block;margin:3px;background:var(--pril);border-radius:9px;padding:.2rem .6rem;font-size:.9375rem;font-weight:400}
 .ppl span.me{background:var(--me-bg);color:var(--me-ink);font-weight:800}
 .day.sp{background:var(--note-bg);border-color:var(--note-bd)}
 .day.sp .place{font-size:1.125rem;color:var(--note-ink)}

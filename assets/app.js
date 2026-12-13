@@ -616,7 +616,7 @@
     } else {
       h += '<p class="sh-d">명단을 불러오면 이름을 고를 수 있습니다.</p>';
     }
-    h += '<p class="sh-d">이름을 골라 두면 일정에서 내 이름이 진하게 표시됩니다. 인도를 맡은 분은 첫 화면에 다음 인도 날짜가, 전시대 봉사를 하시는 분은 다음 전시대 배정이 나옵니다. 이름은 이 폰에만 저장됩니다.</p></div>';
+    h += '<p class="sh-d">이름을 골라 두면 일정에서 내 이름이 진하게 표시됩니다. 배정이 있는 분은 첫 화면에 다음 배정이 나옵니다. 이름은 이 폰에만 저장됩니다.</p></div>';
     if (!isStandalone()) {
       h += '<div class="sh-s"><div class="sh-t">홈 화면에 추가</div>';
       if (deferred) h += '<button type="button" class="btn" data-act="install" style="margin-top:0">앱처럼 설치하기</button>';

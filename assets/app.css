@@ -36,6 +36,7 @@ a{color:var(--link)}
 .hero small{display:block;font-size:.8125rem;font-weight:400;letter-spacing:.03em;opacity:.92}
 .hero h1{font-family:var(--font-h);font-size:1.625rem;font-weight:var(--wh);line-height:1.25;margin-top:.1rem;text-shadow:0 1px 6px rgba(0,0,0,.35)}
 .hero p{font-size:.9rem;opacity:.95;margin-top:.15rem;min-height:1.3em}
+.hero small:empty,.hero p:empty{display:none}
 .hero .setbtn{position:absolute;top:.6rem;right:.75rem;display:flex;align-items:center;border:1px solid rgba(255,255,255,.42);background:rgba(20,30,50,.5);color:#fff;border-radius:999px;padding:.3rem .8rem .3rem .55rem;font-size:.8125rem;font-weight:var(--wm);min-height:2.3rem}
 .setbtn svg{width:1.15rem;height:1.15rem;margin-right:.3rem}
 
@@ -47,15 +48,13 @@ main{padding-bottom:5.8rem;padding-bottom:calc(5.8rem + env(safe-area-inset-bott
 .btn.line{background:var(--chip);border:1px solid var(--chip-bd);color:var(--sub2)}
 
 /* 전체 봉사 */
-.my{display:block;position:relative;width:100%;text-align:left;border:0;border-radius:var(--r);background:var(--pri);color:var(--on-pri);padding:.9rem 1rem .95rem;margin-bottom:.95rem;box-shadow:var(--sh)}
-.my-l{display:block;font-size:.8125rem;font-weight:400;opacity:.9;padding-right:4.5rem}
-.my-d{display:block;font-family:var(--font-h);font-size:1.125rem;font-weight:var(--wh);margin-top:.2rem}
-.my-p{display:block;font-size:.9375rem;margin-top:.05rem;opacity:.95}
+/* 내 다음 배정 상자: 연한 바탕에 네이비 글씨. 상자 안 글씨는 크기와 굵기를 모두 같게 */
+.my{display:block;position:relative;width:100%;text-align:left;border:0;border-radius:var(--r);background:var(--pril);color:var(--on-pril);padding:.9rem 1rem .95rem;margin-bottom:.95rem}
+.my-l,.my-d,.my-p,.my-n{display:block;font-size:1rem;font-weight:var(--wm);line-height:1.55}
+.my-l{padding-right:4.5rem}
 div.my{box-sizing:border-box}
-.my.lead{background:var(--pril);color:var(--on-pril);box-shadow:none}
-.my.lead .my-b{background:var(--pri);color:var(--on-pri)}
-.my-n{display:block;font-size:.8125rem;font-weight:400;margin-top:.35rem;opacity:.85}
-.my-b{position:absolute;top:.7rem;right:.85rem;background:var(--on-pri);color:var(--pri);border-radius:var(--r-pill);font-size:.75rem;font-weight:var(--wm);padding:.15rem .6rem}
+.my.lead{color:var(--on-pril)}
+.my-b{position:absolute;top:.85rem;right:.85rem;background:var(--pri);color:var(--on-pri);border-radius:var(--r-pill);font-size:.75rem;font-weight:var(--wm);padding:.15rem .6rem}
 .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-gap:5px;gap:5px}
 .strip button{border:0;border-radius:14px;padding:.5rem 0;background:var(--card);color:var(--ink);min-height:3.75rem;box-shadow:var(--sh)}
 .strip button.on{background:var(--pri);color:var(--on-pri)}
@@ -93,7 +92,7 @@ em.me,b.me,.s em.me,.lead em.me{background:var(--me-bg);color:var(--me-ink);bord
 .names i{display:block;font-style:normal;font-size:.9375rem;font-weight:var(--wm);color:var(--sub);margin:1rem 4px .25rem}
 .names i:first-child{margin-top:.15rem}
 .sum{display:flex;align-items:center;margin-top:.5rem;background:var(--pril);color:var(--on-pril);border-radius:12px;padding:.6rem .9rem;font-size:1rem;font-weight:var(--wb)}
-.sum span{flex:1}
+.sum span{flex:1;text-wrap:balance}
 .sum button{flex:0 0 auto;border:1px solid var(--chip-bd);background:var(--chip);color:var(--on-pril);border-radius:var(--r-pill);font-size:.8125rem;font-weight:var(--wm);padding:.3rem .75rem;margin-left:.5rem;min-height:2.2rem;white-space:nowrap}
 .wk{display:flex;align-items:center;font-size:.875rem;font-weight:var(--wm);color:var(--on-pril);margin:1.6rem .25rem .65rem}
 .wk i{flex:1;height:1px;background:var(--rule);margin-left:.5rem}
@@ -127,8 +126,10 @@ em.me,b.me,.s em.me,.lead em.me{background:var(--me-bg);color:var(--me-ink);bord
 .chev{flex:0 0 auto;width:.7rem;height:.7rem;border-right:2.5px solid var(--faint);border-bottom:2.5px solid var(--faint);-webkit-transform:rotate(45deg);transform:rotate(45deg);margin:0 .4rem .3rem .6rem}
 .grow.on .chev{-webkit-transform:rotate(-135deg);transform:rotate(-135deg);margin-bottom:-.25rem}
 .det{padding:.2rem 1.1rem 1rem;font-size:.9375rem;line-height:1.55;background:var(--card);border-top:1px dashed var(--line)}
-.det h3{font-size:.9375rem;font-weight:var(--wm);color:var(--on-pril);margin:1.15rem 0 .35rem}
+.det h3{font-size:.9375rem;font-weight:var(--wb);color:var(--on-pril);margin:1.15rem 0 .35rem}
+.det h3 small{font-size:.8125rem;font-weight:400;color:var(--mute)}
 .det p{margin:.6rem 0}
+.det p small{font-size:.875rem;color:var(--mute);margin-left:.45rem}
 .det a{font-weight:var(--wm);text-decoration:underline}
 .det .fine{font-size:.8125rem;color:var(--mute);margin-top:.7rem}
 .gnote{font-size:.875rem;color:var(--mute);text-align:center;line-height:1.7;padding:.9rem 1rem 0}

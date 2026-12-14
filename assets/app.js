@@ -312,7 +312,7 @@
   }
 
   /*
-   * 그날의 일반 봉사.
+   * 그날의 호별 봉사.
    * 토요일과 일요일은 '주말 인도자' 시트에 그 날짜가 있으면 거기 적힌 인도자를 씁니다 (비어 있으면 아직 미정).
    * 시트에 그 날짜가 없을 때만 주간 표의 인도자를 씁니다.
    */
@@ -320,12 +320,12 @@
     var out = [], w = S.wkend;
     var listed = (I.w === 0 || I.w === 6) && !!w && Object.prototype.hasOwnProperty.call(w, n);
     (S.week || []).forEach(function (r) {
-      if (r.wd === WD.charAt(I.w)) out.push({ type: 'gen', tag: '일반 봉사', tm: r.t, h: r.k, place: r.p, lead: listed ? w[n] : r.l });
+      if (r.wd === WD.charAt(I.w)) out.push({ type: 'gen', tag: '호별 봉사', tm: r.t, h: r.k, place: r.p, lead: listed ? w[n] : r.l });
     });
     return out;
   }
   function second(I) { return I.w === 0 && I.d >= 8 && I.d <= 14; }
-  /* 내가 인도하는 일반 봉사: 오늘부터 60일 안에서 가까운 순서로 세 번까지 */
+  /* 내가 인도하는 호별 봉사: 오늘부터 60일 안에서 가까운 순서로 세 번까지 */
   function myLeads() {
     var out = [], T = todayN();
     if (!UI.me || !S.week) return out;
@@ -393,20 +393,13 @@
       var T = info(todayN());
       small = CFG.title || '';
       big = T.m + '월 ' + T.d + '일 ' + WD.charAt(T.w) + '요일';
-      if (days) {
-        var t = days[0], tm = days[1], tags = [];
-        sub = t.items.length ? '오늘 봉사 ' + t.items.length + '건' : '오늘은 봉사 마련이 없습니다';
-        tm.items.forEach(function (x) { if (tags.indexOf(x.tag) < 0) tags.push(x.tag); });
-        if (tags.length) sub += ', 내일 ' + tags.join(', ');
-      }
     } else if (UI.tab === 'cart') {
-      small = '전시대';
-      big = '다가오는 전시대 배정';
+      small = '';
+      big = '전시대 배정';
       sub = CFG.cartContact ? '변경이 있으면 ' + CFG.cartContact + ' 형제에게 알려 주세요.' : '';
     } else {
       small = '다음 집단 봉사';
       big = S.grp ? S.grp.dateText : '불러오는 중…';
-      sub = S.grp ? S.grp.orderText : '';
     }
     $('hSmall').textContent = small;
     $('hBig').textContent = big;
@@ -512,9 +505,9 @@
     var days = cartDays(), mineList = UI.me ? days.filter(has) : [], mb = '';
     if (UI.mine) {
       if (UI.me && !UI.pick) {
-        mb = '<div class="sum"><span>' + esc(UI.me) + ' 님, ' + (mineList.length ? '앞으로 ' + mineList.length + '번 있습니다' : '앞으로 배정이 없습니다') + '</span><button type="button" data-act="pick">이름 바꾸기</button></div>';
+        mb = '<div class="sum"><span>' + esc(UI.me) + ' 님, ' + (mineList.length ? '앞으로 ' + mineList.length + '번 배정되어 있습니다' : '앞으로 배정이 없습니다') + '</span><button type="button" data-act="pick">이름 바꾸기</button></div>';
       } else {
-        mb = '<div class="hint">내 이름을 한 번 눌러 두면 이 폰이 기억합니다</div><div class="names">' + chipsHtml(cartNames()) + '</div>';
+        mb = '<div class="hint">이름을 선택해 주세요</div><div class="names">' + chipsHtml(cartNames()) + '</div>';
       }
     }
     $('mineBox').innerHTML = mb;
@@ -522,7 +515,7 @@
     list.forEach(function (d) {
       if (!UI.mine && d.wk !== lastWk) { h += '<div class="wk"><span>' + esc(d.wk) + '</span><i></i></div>'; lastWk = d.wk; }
       var cls = 'day' + (d.today ? ' today' : '') + (d.k === '특별' ? ' sp' : '') + (d.k === '취소' ? ' cx' : '');
-      var tag = d.k === '특별' ? '전시대 쉼' : d.k === '취소' ? '취소' : (d.today ? '오늘' : '');
+      var tag = d.today ? '오늘' : '';
       h += '<div class="' + cls + '"><div class="top"><span class="date">' + d.m + '/' + d.d + ' (' + d.w + ')</span>' + (d.k === '일반' ? '<span class="time">' + esc(d.t) + '</span>' : '') + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</div><div class="place">' + esc(d.p) + '</div>';
       if (d.k === '일반') {
         if (d.lead) h += '<div class="lead">인도 <em' + (isMe(d.lead) ? ' class="me"' : '') + '>' + esc(d.lead) + '</em></div>';
@@ -542,10 +535,10 @@
     if (!p) return '<p>이 장소의 안내는 준비 중입니다.</p>';
     function line(icon, x) {
       var name = icon + ' ' + esc(x.name);
-      return '<p>' + (x.id ? '<a href="https://place.map.kakao.com/' + x.id + '" target="_blank" rel="noopener">' + name + '</a>' : name) + (x.note ? ' : ' + esc(x.note) : '') + '</p>';
+      return '<p>' + (x.id ? '<a href="https://place.map.kakao.com/' + x.id + '" target="_blank" rel="noopener">' + name + '</a>' : name) + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</p>';
     }
     var h = '';
-    if (p.parks && p.parks.length) h += '<h3>근처 공원 (누르면 카카오맵이 열립니다)</h3>' + p.parks.map(function (x) { return line('📍', x); }).join('');
+    if (p.parks && p.parks.length) h += '<h3>근처 공원 <small>(누르면 카카오맵이 열립니다)</small></h3>' + p.parks.map(function (x) { return line('📍', x); }).join('');
     if (p.toilets && p.toilets.length) h += '<h3>가까운 화장실</h3>' + p.toilets.map(function (x) { return line('🚻', x); }).join('') + '<p class="fine">개방화장실은 건물 사정에 따라 닫혀 있을 수 있습니다.</p>';
     return h;
   }

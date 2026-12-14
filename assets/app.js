@@ -577,11 +577,12 @@
       return 'route/walk?dlat=' + x.lat + '&dlng=' + x.lng + '&dname=' + encodeURIComponent(x.name) + '&appname=' + encodeURIComponent(location.protocol + '//' + location.host);
     }
     function line(icon, x) {
-      var name = esc(x.name), u = mapUrl(x), rt = u ? routePath(x) : '';
+      /* 앱 길찾기 주소(routePath)는 붙이지 않습니다: 네이버 지도 앱이 없는 분이 많아 웹으로만 엽니다 (2026-12-14). 다시 켜려면 rt 에 routePath(x) 를 넣습니다 */
+      var name = esc(x.name), u = mapUrl(x), rt = '';
       return '<div class="pl"><i>' + icon + '</i><div class="pb">' + (u ? '<a class="nm" href="' + u + '"' + (rt ? ' data-rt="' + esc(rt) + '"' : '') + ' target="_blank" rel="noopener">' + name + '</a>' : '<span class="nm">' + name + '</span>') + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</div></div>';
     }
     var h = '';
-    if (p.parks && p.parks.length) h += '<h3>근처 공원 <small>(누르면 네이버 지도 길찾기가 열립니다)</small></h3>' + p.parks.map(function (x) { return line('📍', x); }).join('');
+    if (p.parks && p.parks.length) h += '<h3>근처 공원 <small>(누르면 네이버 지도가 열립니다)</small></h3>' + p.parks.map(function (x) { return line('📍', x); }).join('');
     if (p.toilets && p.toilets.length) h += '<h3>가까운 화장실</h3>' + p.toilets.map(function (x) { return line('🚻', x); }).join('') + '<p class="fine">(개방화장실은 건물 사정에 따라 닫혀 있을 수 있습니다.)</p>';
     return h;
   }

@@ -516,7 +516,9 @@
       if (!UI.mine && d.wk !== lastWk) { h += '<div class="wk"><span>' + esc(d.wk) + '</span><i></i></div>'; lastWk = d.wk; }
       var cls = 'day' + (d.today ? ' today' : '') + (d.k === '특별' ? ' sp' : '') + (d.k === '취소' ? ' cx' : '');
       var tag = d.today ? '오늘' : '';
-      h += '<div class="' + cls + '"><div class="top"><span class="date">' + d.m + '/' + d.d + ' (' + d.w + ')</span>' + (d.k === '일반' ? '<span class="time">' + esc(d.t) + '</span>' : '') + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</div><div class="place">' + esc(d.p) + '</div>';
+      /* 취소 꼬리표를 없앴으므로, 사유 없이 구분만 취소로 고른 날은 장소 뒤에 '취소'를 붙여 알립니다 */
+      var ptxt = d.k === '취소' && String(d.p).indexOf('취소') < 0 ? (d.p ? d.p + ' 취소' : '취소') : d.p;
+      h += '<div class="' + cls + '"><div class="top"><span class="date">' + d.m + '/' + d.d + ' (' + d.w + ')</span>' + (d.k === '일반' ? '<span class="time">' + esc(d.t) + '</span>' : '') + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</div><div class="place">' + esc(ptxt) + '</div>';
       if (d.k === '일반') {
         if (d.lead) h += '<div class="lead">인도 <em' + (isMe(d.lead) ? ' class="me"' : '') + '>' + esc(d.lead) + '</em></div>';
         h += d.ppl.length ? '<div class="ppl">' + d.ppl.map(function (n) { return '<span' + (isMe(n) ? ' class="me"' : '') + '>' + esc(n) + '</span>'; }).join('') + '</div>' : '<div class="em">배정 준비 중</div>';

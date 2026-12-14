@@ -396,10 +396,11 @@
     } else if (UI.tab === 'cart') {
       small = '';
       big = '전시대 배정';
-      sub = CFG.cartContact ? '변경이 있으면 ' + CFG.cartContact + ' 형제에게 알려 주세요.' : '';
+      sub = CFG.cartContact ? '변동 사항은 ' + CFG.cartContact + ' 형제에게 말씀해 주세요' : '';
     } else {
       small = '다음 집단 봉사';
       big = S.grp ? S.grp.dateText : '불러오는 중…';
+      sub = S.grp ? S.grp.orderText : '';
     }
     $('hSmall').textContent = small;
     $('hBig').textContent = big;
@@ -455,7 +456,8 @@
     var cs = [];
     [myLeadCard(), myCartCard()].forEach(function (c) { if (c) cs.push(c); });
     cs.sort(function (a, b) { return a.n - b.n || a.o - b.o; });
-    return cs.map(function (c) { return c.h; }).join('');
+    /* 위에서부터 g1, g2: 아래 상자로 갈수록 바탕이 진해집니다 */
+    return cs.map(function (c, i) { return c.h.replace('class="my', 'class="my g' + (i + 1)); }).join('');
   }
 
   function renderHome(days) {
@@ -505,7 +507,7 @@
     var days = cartDays(), mineList = UI.me ? days.filter(has) : [], mb = '';
     if (UI.mine) {
       if (UI.me && !UI.pick) {
-        mb = '<div class="sum"><span>' + esc(UI.me) + ' 님, ' + (mineList.length ? '앞으로 ' + mineList.length + '번 배정되어 있습니다' : '앞으로 배정이 없습니다') + '</span><button type="button" data-act="pick">이름 바꾸기</button></div>';
+        mb = '<div class="sum two"><span class="sum-n">' + esc(UI.me) + ' 님,</span><span class="sum-t">' + (mineList.length ? '앞으로 ' + mineList.length + '번 배정되어 있습니다.' : '앞으로 배정이 없습니다.') + '</span><button type="button" data-act="pick">이름 바꾸기</button></div>';
       } else {
         mb = '<div class="hint">이름을 선택해 주세요</div><div class="names">' + chipsHtml(cartNames()) + '</div>';
       }

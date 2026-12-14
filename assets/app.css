@@ -48,10 +48,10 @@ main{padding-bottom:5.8rem;padding-bottom:calc(5.8rem + env(safe-area-inset-bott
 .btn.line{background:var(--chip);border:1px solid var(--chip-bd);color:var(--sub2)}
 
 /* 전체 봉사 */
-/* 내 다음 배정 상자: 연한 바탕에 네이비 글씨. 상자 안 글씨는 크기와 굵기를 모두 같게 */
+/* 내 다음 배정 상자: 연한 바탕에 네이비 글씨. 글씨 크기는 모두 같고 첫 줄(누구의 무엇)만 굵게. 상자별 바탕색(g1, g2)은 themes.css */
 .my{display:block;position:relative;width:100%;text-align:left;border:0;border-radius:var(--r);background:var(--pril);color:var(--on-pril);padding:.9rem 1rem .95rem;margin-bottom:.95rem}
 .my-l,.my-d,.my-p,.my-n{display:block;font-size:1rem;font-weight:var(--wm);line-height:1.55}
-.my-l{padding-right:4.5rem}
+.my-l{padding-right:4.5rem;font-weight:var(--wb)}
 div.my{box-sizing:border-box}
 .my.lead{color:var(--on-pril)}
 .my-b{position:absolute;top:.85rem;right:.85rem;background:var(--pri);color:var(--on-pri);border-radius:var(--r-pill);font-size:.75rem;font-weight:var(--wm);padding:.15rem .6rem}
@@ -92,7 +92,12 @@ em.me,b.me,.s em.me,.lead em.me{background:var(--me-bg);color:var(--me-ink);bord
 .names i{display:block;font-style:normal;font-size:.9375rem;font-weight:var(--wm);color:var(--sub);margin:1rem 4px .25rem}
 .names i:first-child{margin-top:.15rem}
 .sum{display:flex;align-items:center;margin-top:.5rem;background:var(--pril);color:var(--on-pril);border-radius:12px;padding:.6rem .9rem;font-size:1rem;font-weight:var(--wb)}
-.sum span{flex:1;text-wrap:balance}
+.sum span{flex:1}
+/* 전시대 내 일정의 요약: 첫 줄에 이름과 단추, 둘째 줄에 문장 */
+.sum.two{flex-wrap:wrap}
+.sum.two .sum-n{order:1}
+.sum.two button{order:2;margin-top:-.3rem;margin-bottom:-.3rem}
+.sum.two .sum-t{order:3;flex:0 0 100%}
 .sum button{flex:0 0 auto;border:1px solid var(--chip-bd);background:var(--chip);color:var(--on-pril);border-radius:var(--r-pill);font-size:.8125rem;font-weight:var(--wm);padding:.3rem .75rem;margin-left:.5rem;min-height:2.2rem;white-space:nowrap}
 .wk{display:flex;align-items:center;font-size:.875rem;font-weight:var(--wm);color:var(--on-pril);margin:1.6rem .25rem .65rem}
 .wk i{flex:1;height:1px;background:var(--rule);margin-left:.5rem}

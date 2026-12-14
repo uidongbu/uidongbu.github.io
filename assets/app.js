@@ -15,6 +15,7 @@
   var KEYS = ['week', 'exc', 'cart', 'grp', 'cards'];
   if (SH.roster && SH.roster.id) KEYS.push('roster');
   if (SH.weekend && SH.weekend.id) KEYS.push('wkend');
+  if (SH.events && SH.events.id) KEYS.push('evt');
 
   /* ---------- 작은 도구들 ---------- */
   function $(id) { return document.getElementById(id); }
@@ -70,8 +71,8 @@
   }
 
   /* ---------- 상태 ---------- */
-  var S = { week: null, exc: null, cart: null, grp: null, cards: null, roster: null, wkend: null };
-  var META = { week: {}, exc: {}, cart: {}, grp: {}, cards: {}, roster: {}, wkend: {} };
+  var S = { week: null, exc: null, cart: null, grp: null, cards: null, roster: null, wkend: null, evt: null };
+  var META = { week: {}, exc: {}, cart: {}, grp: {}, cards: {}, roster: {}, wkend: {}, evt: {} };
   var UI = { tab: 'home', sel: 0, mine: false, me: '', fs: 0, pick: false, open: {}, sheet: false };
   var loading = 0, lastLoad = 0, deferred = null, CD = null;
 
@@ -185,13 +186,29 @@
     return map;
   }
 
+  /*
+   * 신권 행사: A 시작 날짜, B 끝 날짜(하루짜리면 비움), C 행사 이름, D 시간, E 장소, F 메모.
+   * 날짜와 이름이 있는 줄만 씁니다.
+   */
+  function pEvt(x) {
+    var out = [];
+    x.table.rows.forEach(function (r) {
+      var c = r.c || [], a = ser(cv(c[0])), b = ser(cv(c[1])), t = trim(ct(c[2]));
+      if (!a || !t) return;
+      out.push({ a: a, b: b && b > a ? b : a, t: t, tm: trim(ct(c[3])), p: trim(ct(c[4])), m: trim(ct(c[5])) });
+    });
+    out.sort(function (p, q) { return p.a - q.a; });
+    return out;
+  }
+
   function fromDate() {
     var t0 = new Date(Date.now() + 9 * 3600000 - 7 * 86400000);
     return t0.getUTCFullYear() + '-' + pad(t0.getUTCMonth() + 1) + '-' + pad(t0.getUTCDate());
   }
   function sources() {
-    var g = SH.general, c = SH.cart, p = SH.group, r = SH.roster || {}, w = SH.weekend || {};
+    var g = SH.general, c = SH.cart, p = SH.group, r = SH.roster || {}, w = SH.weekend || {}, ev = SH.events || {};
     return {
+      evt: { id: ev.id, q: 'headers=1&tq=' + encodeURIComponent('select A,B,C,D,E,F'), parse: pEvt },
       wkend: { id: w.id, q: 'headers=1&tq=' + encodeURIComponent('select A,C'), parse: pWkend },
       roster: { id: r.id, q: 'headers=1&tq=' + encodeURIComponent('select A,B'), parse: pRoster },
       week: { id: g.id, q: 'sheet=' + encodeURIComponent(g.weekTab) + '&headers=1', parse: pWeek },
@@ -346,6 +363,11 @@
       (function (n) {
         var I = info(n), items = [], notes = [];
         (S.exc || []).forEach(function (e) { if (e.n === n) notes.push(e.t); });
+        /* 신권 행사: 그날이 행사 기간 안이면 맨 위에 카드로. 여러 날 행사는 기간을 함께 보여 줍니다 */
+        (S.evt || []).forEach(function (e) {
+          if (n < e.a || n > e.b) return;
+          items.push({ type: 'evt', tag: '신권 행사', tm: e.tm, h: e.t, place: e.p, s: e.b > e.a ? dayTxt(info(e.a)) + ' ~ ' + dayTxt(info(e.b)) : '', memo: e.m });
+        });
         if (second(I)) {
           var g = S.grp, txt = '';
           if (g && g.date && g.date.m === I.m && g.date.d === I.d) {
@@ -356,7 +378,12 @@
           items = items.concat(genItems(n, I));
         }
         (S.cart || []).forEach(function (c) {
-          if (c.n !== n || c.k === '특별' || c.k === '주차') return;
+          if (c.n !== n || c.k === '주차') return;
+          if (c.k === '특별') {
+            /* 쉬는 날: 사유(순회 대회 등)를 첫 화면에도 보여 줍니다. 둘째 주 일요일의 '집단 봉사의 날'은 집단 봉사 카드가 따로 있어 뺍니다 */
+            if (c.p && c.p !== '집단 봉사의 날') items.push({ type: 'cart', tag: '전시대', tm: '쉼', h: c.p, sp: 1 });
+            return;
+          }
           if (c.k === '취소') items.push({ type: 'cart', tag: '전시대', tm: '취소', h: c.p, cx: 1 });
           else items.push({ type: 'cart', tag: '전시대', tm: c.t, h: c.p, lead: c.l, ppl: splitNames(c.f) });
         });
@@ -414,15 +441,16 @@
   }
 
   function itemHtml(x) {
-    var h = '<div class="c ' + x.type + (x.cx ? ' cx' : '') + '"><span class="tg ' + x.type + '">' + x.tag + '</span><span class="tm">' + esc(x.tm) + '</span><div class="h">' + esc(x.h) + '</div>';
+    var h = '<div class="c ' + x.type + (x.cx ? ' cx' : '') + (x.sp ? ' sp' : '') + '"><span class="tg ' + x.type + '">' + x.tag + '</span><span class="tm">' + esc(x.tm) + '</span><div class="h">' + esc(x.h) + '</div>';
     var s = [];
     if (x.place) s.push(esc(x.place));
     if (x.lead) s.push('인도 <em' + (leadMine(x.lead) ? ' class="me"' : '') + '>' + esc(x.lead) + '</em>');
     if (x.s) s.push(esc(x.s));
     if (s.length) h += '<div class="s">' + s.join(', ') + '</div>';
+    if (x.memo) h += '<div class="s">' + esc(x.memo) + '</div>';
     if (x.ppl && x.ppl.length) {
       h += '<div class="pp">' + x.ppl.map(function (n) { return isMe(n) ? '<b class="me">' + esc(n) + '</b>' : esc(n); }).join(', ') + '</div>';
-    } else if (x.type === 'cart' && !x.cx && !x.lead) {
+    } else if (x.type === 'cart' && !x.cx && !x.sp && !x.lead) {
       h += '<div class="em">배정 준비 중</div>';
     }
     if (x.go === 'group') h += '<button type="button" class="lnk" data-tab="group">집단 봉사 정보 확인</button>';
@@ -537,13 +565,19 @@
   function placeHtml(place) {
     var p = PLACES[place];
     if (!p) return '<p>이 장소의 안내는 준비 중입니다.</p>';
+    /* 네이버 지도 검색 주소: q 가 있으면 그 말로, 없으면 지역 이름 + 주소로 찾습니다 */
+    function mapUrl(x) {
+      var q = x.q || (x.addr ? trim((window.UID_PLACE_AREA || '') + ' ' + x.addr) : '');
+      return q ? 'https://map.naver.com/p/search/' + encodeURIComponent(q) : '';
+    }
+    /* 한마디(note)는 이름 옆에 들어가면 옆에, 길어서 안 들어가면 통째로 이름 아랫줄로 내려갑니다 (app.css 의 .pb) */
     function line(icon, x) {
-      var name = icon + ' ' + esc(x.name);
-      return '<p>' + (x.id ? '<a href="https://place.map.kakao.com/' + x.id + '" target="_blank" rel="noopener">' + name + '</a>' : name) + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</p>';
+      var name = esc(x.name), u = mapUrl(x);
+      return '<div class="pl"><i>' + icon + '</i><div class="pb">' + (u ? '<a class="nm" href="' + u + '" target="_blank" rel="noopener">' + name + '</a>' : '<span class="nm">' + name + '</span>') + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</div></div>';
     }
     var h = '';
-    if (p.parks && p.parks.length) h += '<h3>근처 공원 <small>(누르면 카카오맵이 열립니다)</small></h3>' + p.parks.map(function (x) { return line('📍', x); }).join('');
-    if (p.toilets && p.toilets.length) h += '<h3>가까운 화장실</h3>' + p.toilets.map(function (x) { return line('🚻', x); }).join('') + '<p class="fine">개방화장실은 건물 사정에 따라 닫혀 있을 수 있습니다.</p>';
+    if (p.parks && p.parks.length) h += '<h3>근처 공원 <small>(누르면 네이버 지도가 열립니다)</small></h3>' + p.parks.map(function (x) { return line('📍', x); }).join('');
+    if (p.toilets && p.toilets.length) h += '<h3>가까운 화장실</h3>' + p.toilets.map(function (x) { return line('🚻', x); }).join('') + '<p class="fine">(개방화장실은 건물 사정에 따라 닫혀 있을 수 있습니다.)</p>';
     return h;
   }
 

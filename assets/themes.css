@@ -185,6 +185,7 @@ html.fs2[data-theme=navy] .hero{min-height:10rem}
 html[data-theme=navy] .tg.gen{background:#e9eef6;color:#1f3f73}
 html[data-theme=navy] .tg.cart{background:#fdeee3;color:#a64b12}
 html[data-theme=navy] .tg.grp{background:#fbf1d5;color:#7a5200}
+html[data-theme=navy] .tg.evt{background:#e2f3ea;color:#1c6843}
 html[data-theme=navy] .strip button{background:transparent}
 html[data-theme=navy] .strip button.on{background:var(--pri)}
 html[data-theme=navy] .day.sp .tag{background:#a87300}

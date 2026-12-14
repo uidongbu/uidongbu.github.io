@@ -48,7 +48,7 @@ main{padding-bottom:5.8rem;padding-bottom:calc(5.8rem + env(safe-area-inset-bott
 .btn.line{background:var(--chip);border:1px solid var(--chip-bd);color:var(--sub2)}
 
 /* 전체 봉사 */
-/* 내 다음 배정 상자: 연한 바탕에 네이비 글씨. 글씨 크기는 모두 같고 첫 줄(누구의 무엇)만 굵게. 상자별 바탕색(g1, g2)은 themes.css */
+/* 내 다음 배정 상자: 연한 바탕에 네이비 글씨. 글씨 크기는 모두 같고 첫 줄(누구의 무엇)만 굵게. 상자별 바탕색(g1, g2: 아래 상자가 더 진함)은 themes.css */
 .my{display:block;position:relative;width:100%;text-align:left;border:0;border-radius:var(--r);background:var(--pril);color:var(--on-pril);padding:.9rem 1rem .95rem;margin-bottom:.95rem}
 .my-l,.my-d,.my-p,.my-n{display:block;font-size:1rem;font-weight:var(--wm);line-height:1.55}
 .my-l{padding-right:4.5rem;font-weight:var(--wb)}

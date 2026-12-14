@@ -188,7 +188,7 @@ html[data-theme=navy] .tg.grp{background:#fbf1d5;color:#7a5200}
 html[data-theme=navy] .strip button{background:transparent}
 html[data-theme=navy] .strip button.on{background:var(--pri)}
 html[data-theme=navy] .day.sp .tag{background:#a87300}
-/* 내 다음 배정 상자: 위 상자는 연하게, 아래 상자로 갈수록 진해지며 이어지는 그라데이션 */
-html[data-theme=navy] .my.g1{background:linear-gradient(180deg,#eef2f9 0%,#e1e9f5 100%)}
-html[data-theme=navy] .my.g2{background:linear-gradient(180deg,#d9e3f2 0%,#c8d6ec 100%)}
-html[data-theme=navy] .my.g3{background:linear-gradient(180deg,#c0d0e9 0%,#afc3e2 100%)}
+/* 내 다음 배정 상자: 상자마다 한 가지 색. 위 상자는 연하게, 아래 상자로 갈수록 한 단계씩 진하게 */
+html[data-theme=navy] .my.g1{background:#e9eef6}
+html[data-theme=navy] .my.g2{background:#d3dff0}
+html[data-theme=navy] .my.g3{background:#bccde8}

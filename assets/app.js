@@ -571,12 +571,17 @@
       return q ? 'https://map.naver.com/p/search/' + encodeURIComponent(q) : '';
     }
     /* 한마디(note)는 이름 옆에 들어가면 옆에, 길어서 안 들어가면 통째로 이름 아랫줄로 내려갑니다 (app.css 의 .pb) */
+    /* 네이버 지도 앱의 도보 길찾기 (공식 URL Scheme: nmap://route/walk). 출발지를 비우면 앱이 현재 위치에서 찾습니다. 좌표가 없으면 빈 값 */
+    function routePath(x) {
+      if (!x.lat || !x.lng) return '';
+      return 'route/walk?dlat=' + x.lat + '&dlng=' + x.lng + '&dname=' + encodeURIComponent(x.name) + '&appname=' + encodeURIComponent(location.protocol + '//' + location.host);
+    }
     function line(icon, x) {
-      var name = esc(x.name), u = mapUrl(x);
-      return '<div class="pl"><i>' + icon + '</i><div class="pb">' + (u ? '<a class="nm" href="' + u + '" target="_blank" rel="noopener">' + name + '</a>' : '<span class="nm">' + name + '</span>') + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</div></div>';
+      var name = esc(x.name), u = mapUrl(x), rt = u ? routePath(x) : '';
+      return '<div class="pl"><i>' + icon + '</i><div class="pb">' + (u ? '<a class="nm" href="' + u + '"' + (rt ? ' data-rt="' + esc(rt) + '"' : '') + ' target="_blank" rel="noopener">' + name + '</a>' : '<span class="nm">' + name + '</span>') + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</div></div>';
     }
     var h = '';
-    if (p.parks && p.parks.length) h += '<h3>근처 공원 <small>(누르면 네이버 지도가 열립니다)</small></h3>' + p.parks.map(function (x) { return line('📍', x); }).join('');
+    if (p.parks && p.parks.length) h += '<h3>근처 공원 <small>(누르면 네이버 지도 길찾기가 열립니다)</small></h3>' + p.parks.map(function (x) { return line('📍', x); }).join('');
     if (p.toilets && p.toilets.length) h += '<h3>가까운 화장실</h3>' + p.toilets.map(function (x) { return line('🚻', x); }).join('') + '<p class="fine">(개방화장실은 건물 사정에 따라 닫혀 있을 수 있습니다.)</p>';
     return h;
   }
@@ -824,8 +829,29 @@
     }
     else if (a === 'guide') { UI.guide = !UI.guide; renderSheet(); if (UI.guide) showGuide(); }
   }
+  /*
+   * 공원이나 화장실 이름을 눌렀을 때: 폰에서는 네이버 지도 앱의 도보 길찾기를 바로 엽니다.
+   * 앱이 없으면 네이버 지도 웹의 검색 화면(링크의 원래 주소)으로 갑니다. PC 는 손대지 않고 웹 그대로.
+   * 안드로이드는 intent 주소(앱이 없을 때 갈 곳 포함), 아이폰은 앱 주소를 부른 뒤 2초 안에 화면이 그대로면 웹으로.
+   */
+  function openRoute(el) {
+    var rt = el.getAttribute('data-rt'), web = el.getAttribute('href'), E = envInfo();
+    if (!rt) return false;
+    if (E.os === 'and') {
+      location.href = 'intent://' + rt + '#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+      return true;
+    }
+    if (E.os === 'ios') {
+      location.href = 'nmap://' + rt;
+      setTimeout(function () { if (!document.hidden) location.href = web; }, 2000);
+      return true;
+    }
+    return false;
+  }
+
   document.addEventListener('click', function (e) {
     var el;
+    if ((el = closest(e.target, 'data-rt'))) { if (openRoute(el)) e.preventDefault(); return; }
     if ((el = closest(e.target, 'data-act'))) { act(el.getAttribute('data-act'), el); return; }
     if ((el = closest(e.target, 'data-tab'))) { setTab(el.getAttribute('data-tab')); return; }
     if ((el = closest(e.target, 'data-i'))) { UI.sel = +el.getAttribute('data-i') || 0; render(); return; }

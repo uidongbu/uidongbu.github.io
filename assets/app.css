@@ -77,10 +77,11 @@ div.my{box-sizing:border-box}
 em.me,b.me,.s em.me,.lead em.me{background:var(--me-bg);color:var(--me-ink);border-radius:6px;padding:0 .35rem;font-style:normal;font-weight:var(--wb)}
 .nt{background:var(--note-bg);border:1px solid var(--note-bd);color:var(--note-ink);border-radius:14px;padding:.75rem .9rem;font-size:.9375rem;font-weight:var(--wm);margin-bottom:1rem;line-height:1.5}
 .c.cx{background:var(--cx-bg)}
-.c.cx .h{color:var(--cx-ink)}
+/* 취소나 쉼의 사유: 전시대 탭의 같은 줄(.place)과 같은 굵기(중간) */
+.c.cx .h{color:var(--cx-ink);font-weight:var(--wm)}
 /* 전시대가 쉬는 날의 사유 (첫 화면): 전시대 탭의 노란 카드와 같은 색 */
 .c.sp{background:var(--note-bg)}
-.c.sp .h{color:var(--note-ink)}
+.c.sp .h{color:var(--note-ink);font-weight:var(--wm)}
 .lnk{display:inline-block;margin-top:.6rem;border:0;background:var(--pril);color:var(--on-pril);border-radius:var(--r-s);padding:.45rem .85rem;font-size:.875rem;font-weight:var(--wm);min-height:2.5rem}
 
 /* 전시대 */

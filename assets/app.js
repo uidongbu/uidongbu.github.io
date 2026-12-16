@@ -11,7 +11,12 @@
   var SH = CFG.sheets || {};
   var WD = '일월화수목금토';
   var TABS = ['home', 'cart', 'group'];
-  var KEY = { cache: 'uid.cache.v1', me: 'uid.me', mine: 'uid.mine', fs: 'uid.fs' };
+  var KEY = { cache: 'uid.cache.v1', me: 'uid.me', mine: 'uid.mine', fs: 'uid.fs', fsi: 'uid.fsi', fspx: 'uid.fspx' };
+  /*
+   * 글씨 크기 여덟 단계 (html 의 font-size, px). FS_DEF 번째가 기본입니다.
+   * 2026-12-16 전의 보통, 크게, 아주 크게(16, 18.5, 21)는 지금의 셋째, 다섯째, 일곱째 칸에 해당합니다.
+   */
+  var FS = [14, 15, 16, 17, 18.5, 20, 21.5, 23], FS_DEF = 1;
   var KEYS = ['week', 'exc', 'cart', 'grp', 'cards'];
   if (SH.roster && SH.roster.id) KEYS.push('roster');
   if (SH.weekend && SH.weekend.id) KEYS.push('wkend');
@@ -73,7 +78,7 @@
   /* ---------- 상태 ---------- */
   var S = { week: null, exc: null, cart: null, grp: null, cards: null, roster: null, wkend: null, evt: null };
   var META = { week: {}, exc: {}, cart: {}, grp: {}, cards: {}, roster: {}, wkend: {}, evt: {} };
-  var UI = { tab: 'home', sel: 0, mine: false, me: '', fs: 0, pick: false, open: {}, sheet: false };
+  var UI = { tab: 'home', sel: 0, mine: false, me: '', fs: FS_DEF, pick: false, open: {}, sheet: false };
   var loading = 0, lastLoad = 0, deferred = null, CD = null;
 
   var cache = {};
@@ -443,13 +448,14 @@
   function itemHtml(x) {
     var h = '<div class="c ' + x.type + (x.cx ? ' cx' : '') + (x.sp ? ' sp' : '') + '"><span class="tg ' + x.type + '">' + x.tag + '</span><span class="tm">' + esc(x.tm) + '</span><div class="h">' + esc(x.h) + '</div>';
     var s = [];
-    if (x.place) s.push(esc(x.place));
+    /* 장소와 인도자는 쉼표로 잇지 않고 한 줄에 한 가지씩, 앞에 무엇인지 이름을 붙입니다. 이름들은 전시대 탭과 같은 이름표로 */
+    if (x.place) s.push((x.type === 'gen' ? '모임 장소' : '장소') + ' <em>' + esc(x.place) + '</em>');
     if (x.lead) s.push('인도 <em' + (leadMine(x.lead) ? ' class="me"' : '') + '>' + esc(x.lead) + '</em>');
     if (x.s) s.push(esc(x.s));
-    if (s.length) h += '<div class="s">' + s.join(', ') + '</div>';
+    if (s.length) h += '<div class="s">' + s.map(function (t) { return '<div>' + t + '</div>'; }).join('') + '</div>';
     if (x.memo) h += '<div class="s">' + esc(x.memo) + '</div>';
     if (x.ppl && x.ppl.length) {
-      h += '<div class="pp">' + x.ppl.map(function (n) { return isMe(n) ? '<b class="me">' + esc(n) + '</b>' : esc(n); }).join(', ') + '</div>';
+      h += '<div class="ppl">' + x.ppl.map(function (n) { return '<span' + (isMe(n) ? ' class="me"' : '') + '>' + esc(n) + '</span>'; }).join('') + '</div>';
     } else if (x.type === 'cart' && !x.cx && !x.sp && !x.lead) {
       h += '<div class="em">배정 준비 중</div>';
     }
@@ -737,11 +743,10 @@
   function showGuide() { var el = $('a2hs'); if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'nearest' }); } catch (e) { el.scrollIntoView(); } } }
   function renderSheet() {
     var h = '<div class="sh-h"><b>설정</b><button type="button" data-act="close">닫기</button></div>';
-    h += '<div class="sh-s"><div class="sh-t">글씨 크기</div><div class="seg">';
-    ['보통', '크게', '아주 크게'].forEach(function (t, i) {
-      h += '<button type="button" data-act="font" data-v="' + i + '"' + (UI.fs === i ? ' class="on"' : '') + '>' + t + '</button>';
-    });
-    h += '</div></div>';
+    /* 글씨 크기 막대. 막대를 밀거나 점을 누르거나, 양쪽의 작은 '가'와 큰 '가'를 눌러 한 단계씩 바꿉니다. 진한 점이 기본 크기 */
+    var dots = '';
+    FS.forEach(function (px, i) { dots += i === FS_DEF ? '<i class="d"></i>' : '<i></i>'; });
+    h += '<div class="sh-s fzs"><div class="sh-t">글씨 크기</div><div class="fz"><button type="button" class="fz-a sm" data-act="fdn" aria-label="글씨 작게">가</button><div class="fz-t"><div class="fz-d">' + dots + '</div><input type="range" id="fz" min="0" max="' + (FS.length - 1) + '" step="1" value="' + UI.fs + '" aria-label="글씨 크기" aria-valuetext="' + fsLabel(UI.fs) + '"></div><button type="button" class="fz-a lg" data-act="fup" aria-label="글씨 크게">가</button></div><p class="sh-d fz-l" id="fzl">' + fsLabel(UI.fs) + '</p></div>';
     h += '<div class="sh-s"><div class="sh-t">내 이름</div>';
     if (UI.me && !UI.pick) {
       h += '<div class="sum"><span>' + esc(UI.me) + '</span><button type="button" data-act="pick">바꾸기</button><button type="button" data-act="clearme">지우기</button></div>';
@@ -759,6 +764,7 @@
   function closeSheet() {
     UI.sheet = false; UI.pick = false;
     $('ov').hidden = true;
+    $('sheet').style.height = '';
     document.documentElement.className = document.documentElement.className.replace(/\s*lock/g, '');
     render();
   }
@@ -771,9 +777,25 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.hidden = true; }, 2200);
   }
-  function applyFs() {
-    var c = document.documentElement.className.replace(/\s*fs[12]/g, '');
-    document.documentElement.className = trim(c + (UI.fs ? ' fs' + UI.fs : ''));
+  function applyFs() { document.documentElement.style.fontSize = FS[UI.fs] + 'px'; }
+  function fsLabel(i) {
+    var d = i - FS_DEF;
+    return d === 0 ? '기본 크기' : (d > 0 ? '기본보다 ' + d + '단계 크게' : '기본보다 ' + (-d) + '단계 작게');
+  }
+  /* 글씨 크기를 i 번째 단계로. 화면은 다시 그리지 않고(막대를 미는 중에 막대가 새로 그려지면 손에서 놓치므로) 크기와 막대 표시만 바꿉니다 */
+  function setFs(i) {
+    i = Math.round(+i);
+    if (i !== i) i = FS_DEF;
+    i = Math.max(0, Math.min(FS.length - 1, i));
+    /* 설정 창의 높이를 지금 높이로 묶어 둡니다. 창은 아래에 붙어 있어서, 글씨가 커져 내용이 늘면 창 윗변과 함께 막대도 위로 밀려나기 때문 (닫을 때 풉니다) */
+    var sh = $('sheet');
+    if (UI.sheet && sh && !sh.style.height) sh.style.height = sh.getBoundingClientRect().height + 'px';
+    UI.fs = i;
+    store.set(KEY.fsi, String(i)); store.set(KEY.fspx, String(FS[i]));
+    applyFs();
+    var r = $('fz'), l = $('fzl');
+    if (r) { if (+r.value !== i) r.value = String(i); r.setAttribute('aria-valuetext', fsLabel(i)); }
+    if (l) l.textContent = fsLabel(i);
   }
   function share() {
     var url = location.origin + location.pathname;
@@ -816,7 +838,8 @@
     else if (a === 'refresh') { if (!loading) { loadAll(); toast('새 내용을 확인합니다'); } }
     else if (a === 'settings') openSheet();
     else if (a === 'close') closeSheet();
-    else if (a === 'font') { UI.fs = +el.getAttribute('data-v') || 0; store.set(KEY.fs, String(UI.fs)); applyFs(); render(); }
+    else if (a === 'fdn') setFs(UI.fs - 1);
+    else if (a === 'fup') setFs(UI.fs + 1);
     else if (a === 'share') share();
     else if (a === 'install') {
       if (deferred) { try { deferred.prompt(); } catch (e) {} deferred = null; closeSheet(); }
@@ -832,6 +855,10 @@
     if ((el = closest(e.target, 'data-place'))) { var p = el.getAttribute('data-place'); UI.open[p] = !UI.open[p]; render(); return; }
     if (e.target === $('ov')) closeSheet();
   });
+  /* 글씨 크기 막대를 밀 때 (input 은 미는 동안, change 는 손을 뗄 때) */
+  function onFz(e) { if (e.target && e.target.id === 'fz') setFs(e.target.value); }
+  document.addEventListener('input', onFz);
+  document.addEventListener('change', onFz);
   document.addEventListener('keydown', function (e) { if (UI.sheet && (e.key === 'Escape' || e.keyCode === 27)) closeSheet(); });
   window.addEventListener('hashchange', function () {
     var t = location.hash.replace('#', '');
@@ -849,9 +876,17 @@
   /* ---------- 시작 ---------- */
   UI.me = store.get(KEY.me) || '';
   UI.mine = !!UI.me && store.get(KEY.mine) === '1';
-  UI.fs = +(store.get(KEY.fs) || 0) || 0;
-  if (UI.fs !== 1 && UI.fs !== 2) UI.fs = 0;
-  applyFs();
+  /* 글씨 크기: 새 단계 번호가 없으면 예전 설정(크게 1, 아주 크게 2)을 가까운 단계로 옮기고, 그것도 없으면 기본 */
+  (function () {
+    var v = store.get(KEY.fsi), old = store.get(KEY.fs), i = FS_DEF;
+    if (v !== null && v !== '') i = Math.round(+v);
+    else if (old === '1') i = 4;
+    else if (old === '2') i = 6;
+    if (!(i >= 0 && i < FS.length)) i = FS_DEF;
+    UI.fs = i;
+    applyFs();
+    store.set(KEY.fspx, String(FS[i]));
+  })();
   var h0 = location.hash.replace('#', '');
   if (TABS.indexOf(h0) >= 0) UI.tab = h0;
   render();

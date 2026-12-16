@@ -15,14 +15,14 @@
   --tab-bg:#ffffff;--tab-bd:#e7e1d3;--tab-ink:#8b94a5;--tab-on:#2b5797;--tab-on-bg:#e8eef8;
   --r:16px;--r-s:10px;--r-pill:999px;
   --sh:0 1px 4px rgba(31,42,68,.08);--sh2:0 1px 4px rgba(31,42,68,.07);--sh-tab:0 -2px 12px rgba(31,42,68,.07);
-  --font:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR',sans-serif;
+  /* 글꼴: 폰에 들어 있는 기본 글꼴 (JW 라이브러리 앱이 화면 글씨에 쓰는 것과 같은 글꼴). 내려받는 글꼴은 쓰지 않습니다 */
+  --font:system-ui,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Roboto,'Noto Sans KR','Noto Sans CJK KR','Malgun Gothic',sans-serif;
   --font-h:var(--font);--wh:800;--wb:700;--wm:500;--ls:0
 }
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-html{font-size:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-html.fs1{font-size:18.5px}
-html.fs2{font-size:21px}
+/* 기본 글씨 크기. 설정의 글씨 크기 막대가 이 값을 단계별로 바꿉니다 (app.js 의 FS) */
+html{font-size:15px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html.lock,html.lock body{overflow:hidden}
 body{font-family:var(--font);letter-spacing:var(--ls);background:var(--bg0);color:var(--ink);line-height:1.45;-webkit-tap-highlight-color:transparent;word-break:keep-all;overflow-wrap:anywhere}
 button{font-family:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;line-height:1.3}
@@ -38,10 +38,10 @@ a{color:var(--link)}
 .hero p{font-size:.9rem;opacity:.95;margin-top:.15rem;min-height:1.3em}
 .hero small:empty,.hero p:empty{display:none}
 .hero .setbtn{position:absolute;top:.6rem;right:.75rem;display:flex;align-items:center;border:1px solid rgba(255,255,255,.42);background:rgba(20,30,50,.5);color:#fff;border-radius:999px;padding:.3rem .8rem .3rem .55rem;font-size:.8125rem;font-weight:var(--wm);min-height:2.3rem}
-.setbtn svg{width:1.15rem;height:1.15rem;margin-right:.3rem}
+.setbtn svg{width:1.3rem;height:1.3rem;margin-right:.3rem}
 
 main{padding-bottom:5.8rem;padding-bottom:calc(5.8rem + env(safe-area-inset-bottom,0px))}
-.view{display:none;padding:.9rem .875rem 0}
+.view{display:none;padding:.9rem .7rem 0}
 .view.on{display:block}
 .load,.none{padding:1.6rem 1rem;text-align:center;color:var(--mute);font-size:.9375rem;line-height:1.7}
 .btn{display:inline-block;border:0;background:var(--pril);color:var(--on-pril);border-radius:12px;padding:.6rem 1rem;font-size:.9375rem;font-weight:var(--wm);min-height:2.75rem;margin:.4rem .4rem 0 0}
@@ -71,8 +71,9 @@ div.my{box-sizing:border-box}
 .tm{font-size:.9375rem;color:var(--sub2)}
 .h{font-family:var(--font-h);font-size:1.3125rem;font-weight:var(--wh);margin-top:.4rem;line-height:1.35}
 .s{font-size:.9375rem;color:var(--sub);margin-top:.4rem}
+/* 모임 장소, 인도자: 한 줄에 한 가지씩 */
+.s div+div{margin-top:.2rem}
 .s em{font-style:normal;font-weight:var(--wm);color:var(--on-pril)}
-.pp{font-size:.9375rem;margin-top:.4rem;line-height:1.7}
 .em{font-size:.875rem;color:var(--faint);margin-top:.45rem}
 em.me,b.me,.s em.me,.lead em.me{background:var(--me-bg);color:var(--me-ink);border-radius:6px;padding:0 .35rem;font-style:normal;font-weight:var(--wb)}
 .nt{background:var(--note-bg);border:1px solid var(--note-bd);color:var(--note-ink);border-radius:14px;padding:.75rem .9rem;font-size:.9375rem;font-weight:var(--wm);margin-bottom:1rem;line-height:1.5}
@@ -85,7 +86,7 @@ em.me,b.me,.s em.me,.lead em.me{background:var(--me-bg);color:var(--me-ink);bord
 .lnk{display:inline-block;margin-top:.6rem;border:0;background:var(--pril);color:var(--on-pril);border-radius:var(--r-s);padding:.45rem .85rem;font-size:.875rem;font-weight:var(--wm);min-height:2.5rem}
 
 /* 전시대 */
-.stick{position:-webkit-sticky;position:sticky;top:0;z-index:10;background:var(--bg);margin:-.9rem -.875rem 0;padding:.7rem .875rem .5rem}
+.stick{position:-webkit-sticky;position:sticky;top:0;z-index:10;background:var(--bg);margin:-.9rem -.7rem 0;padding:.7rem .7rem .5rem}
 .tog{display:flex;background:var(--seg);border-radius:14px;padding:5px}
 .tog button{flex:1;min-height:2.9rem;border:0;border-radius:10px;font-size:1rem;font-weight:400;background:transparent;color:var(--seg-ink)}
 .tog button+button{margin-left:6px}
@@ -163,8 +164,9 @@ em.me,b.me,.s em.me,.lead em.me{background:var(--me-bg);color:var(--me-ink);bord
 
 /* 설정 창 */
 .ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;background:rgba(15,25,45,.5);display:flex;align-items:flex-end;justify-content:center}
-.sheet{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--sheet);border-radius:22px 22px 0 0;padding:1rem 1.1rem 1.2rem;padding-bottom:calc(1.2rem + env(safe-area-inset-bottom,0px))}
-.sh-h{display:flex;align-items:center;margin-bottom:.5rem}
+/* 창 맨 위부터 글씨 크기 막대까지의 높이는 px 로 고정합니다 (.sheet 의 위 여백, .sh-h, .fzs). 글씨 크기를 바꿀 때 막대가 손가락 밑에서 위아래로 달아나지 않게 하려는 것 */
+.sheet{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--sheet);border-radius:22px 22px 0 0;padding:6px 1.1rem 1.2rem;padding-bottom:calc(1.2rem + env(safe-area-inset-bottom,0px))}
+.sh-h{display:flex;align-items:center;height:66px}
 .sh-h b{flex:1;font-family:var(--font-h);font-size:1.19rem;font-weight:var(--wh)}
 .sh-h button{border:0;background:var(--seg);color:var(--ink);border-radius:var(--r-pill);padding:.45rem 1.1rem;font-size:.9375rem;font-weight:var(--wm);min-height:2.6rem}
 .sh-s{padding:1.25rem 0;border-top:1px solid var(--line)}
@@ -178,6 +180,26 @@ a.btn{text-decoration:none;line-height:1.5;box-sizing:border-box}
 .steps .n{flex:none;width:1.65rem;height:1.65rem;margin:.02rem .6rem 0 0;border-radius:50%;background:var(--pril);color:var(--on-pril);font-size:.875rem;font-weight:var(--wm);display:flex;align-items:center;justify-content:center}
 .steps b,.sh-n b,.sh-d b{font-weight:var(--wb);color:var(--ink)}
 .steps svg,.sh-d svg{width:1.2em;height:1.2em;vertical-align:-.22em;color:var(--on-pril)}
+/* 글씨 크기 막대: 작은 '가', 점 여덟 개 위를 움직이는 손잡이, 큰 '가'. 크기를 바꿔도 막대가 흔들리지 않게 치수는 px 로 고정 */
+/* 설정 창의 좌우 여백(1.1rem)은 글씨 크기에 따라 달라지므로, 그만큼 되돌려 막대 폭을 늘 같게 둡니다 (화면 끝에서 22px) */
+.fz{display:flex;align-items:center;margin:0 calc(22px - 1.1rem)}
+.fz-a{flex:none;width:44px;height:44px;border:0;background:none;color:var(--ink);font-weight:var(--wb);line-height:1}
+.fz-a.sm{font-size:15px}
+.fz-a.lg{font-size:27px}
+.fz-t{position:relative;flex:1;height:44px;min-width:0}
+.fz-d{position:absolute;left:0;right:0;top:15px;height:14px;border-radius:7px;background:var(--pril);display:flex;align-items:center;justify-content:space-between;padding:0 10px}
+.fz-d i{width:8px;height:8px;border-radius:50%;background:#a9bbd9}
+.fz-d i.d{background:var(--pri)}
+.fz input{position:absolute;left:0;top:0;width:100%;height:44px;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+.fz input:focus{outline:none}
+.fz input::-webkit-slider-runnable-track{height:44px;background:transparent}
+.fz input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;margin-top:8px;border-radius:50%;background:#fff;border:3px solid var(--pri);box-shadow:0 1px 4px rgba(0,0,0,.22)}
+.fz input::-moz-range-track{height:14px;background:transparent}
+.fz input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--pri);box-shadow:0 1px 4px rgba(0,0,0,.22)}
+.fz input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(37,75,133,.25)}
+.fz-l{text-align:center;margin-top:.2rem}
+.sh-s.fzs{padding-top:12px}
+.fzs .sh-t{display:flex;align-items:center;height:36px;margin:0}
 .seg{display:flex;background:var(--seg);border-radius:12px;padding:4px}
 .seg button{flex:1;border:0;background:transparent;border-radius:9px;min-height:2.8rem;font-size:.9375rem;font-weight:400;color:var(--seg-ink)}
 .seg button.on{background:var(--seg-on);color:var(--seg-on-ink);font-weight:var(--wb);box-shadow:0 1px 3px rgba(0,0,0,.1)}

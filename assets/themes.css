@@ -80,8 +80,6 @@ html[data-theme=contrast]{
   --tab-bd:#111111;--tab-ink:#333333;--tab-on:#ffffff;--tab-on-bg:#000000;
   --r:10px;--sh:none;--sh2:none;--sh-tab:none;--wh:800
 }
-html[data-theme=contrast].fs1{font-size:20px}
-html[data-theme=contrast].fs2{font-size:22.5px}
 html[data-theme=contrast] .c,html[data-theme=contrast] .day,html[data-theme=contrast] .gcard,html[data-theme=contrast] .nt{border-width:2px}
 html[data-theme=contrast] .c.cx{border-color:#b00020}
 html[data-theme=contrast] .tog{border:2px solid #111;padding:3px}
@@ -178,10 +176,8 @@ html[data-theme=navy]{
   --tab-bd:#eef0f2;--tab-ink:#6b7684;--tab-on:#1f3f73;--tab-on-bg:transparent;
   --r:20px;--r-s:10px;--sh:none;--sh2:none;--sh-tab:none;--wh:700;--ls:-.02em
 }
-/* 머리 사진 높이: 폰에서 약 208px (가로 대 세로 16:9 근처). 글씨를 키워도 사진은 같이 커지지 않게 맞춤 */
-html[data-theme=navy] .hero{margin:.65rem .75rem 0;min-height:13rem}
-html.fs1[data-theme=navy] .hero{min-height:11.25rem}
-html.fs2[data-theme=navy] .hero{min-height:10rem}
+/* 머리 사진 높이: 208px (폰에서 가로 대 세로 16:9 근처). 글씨 크기를 바꿔도 사진은 같이 커지거나 작아지지 않게 px 로 고정 */
+html[data-theme=navy] .hero{margin:.6rem .7rem 0;min-height:208px}
 html[data-theme=navy] .tg.gen{background:#e9eef6;color:#1f3f73}
 html[data-theme=navy] .tg.cart{background:#fdeee3;color:#a64b12}
 html[data-theme=navy] .tg.grp{background:#fbf1d5;color:#7a5200}

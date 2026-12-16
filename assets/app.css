@@ -48,13 +48,23 @@ main{padding-bottom:5.8rem;padding-bottom:calc(5.8rem + env(safe-area-inset-bott
 .btn.line{background:var(--chip);border:1px solid var(--chip-bd);color:var(--sub2)}
 
 /* 전체 봉사 */
-/* 내 다음 배정 상자: 연한 바탕에 네이비 글씨. 글씨 크기는 모두 같고 첫 줄(누구의 무엇)만 굵게. 상자별 바탕색(g1, g2: 아래 상자가 더 진함)은 themes.css */
-.my{display:block;position:relative;width:100%;text-align:left;border:0;border-radius:var(--r);background:var(--pril);color:var(--on-pril);padding:.9rem 1rem .95rem;margin-bottom:.95rem}
-.my-l,.my-d,.my-p,.my-n{display:block;font-size:1rem;font-weight:var(--wm);line-height:1.55}
-.my-l{padding-right:4.5rem;font-weight:var(--wb)}
-div.my{box-sizing:border-box}
-.my.lead{color:var(--on-pril)}
-.my-b{position:absolute;top:.85rem;right:.85rem;background:var(--pri);color:var(--on-pri);border-radius:var(--r-pill);font-size:.75rem;font-weight:var(--wm);padding:.15rem .6rem}
+/*
+ * 내 다음 배정 상자: 흰 상자 하나에 배정마다 한 묶음, 묶음 사이는 가는 선.
+ * 묶음은 왼쪽 종류 꼬리표(.mn-k, 첫 화면 카드의 꼬리표와 같은 색)와 내용(.mn-m). 글씨는 다른 카드와 같은 검정.
+ */
+.mn{background:var(--card);border:1px solid var(--card-bd);border-radius:var(--r);padding:.95rem 1rem .3rem;margin-bottom:.95rem;box-shadow:var(--sh);color:var(--ink)}
+.mn-t{font-size:1rem;font-weight:var(--wb);padding-bottom:.7rem}
+.mn-r{display:flex;align-items:flex-start;width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:.7rem 0;color:inherit;font-size:1rem}
+.mn-k{flex:none;width:3.9rem;padding-top:.1rem}
+.mn-k .tg{margin:0}
+.mn-m{flex:1;min-width:0;line-height:1.5}
+.mn-m b,.mn-p,.mn-n{display:block}
+.mn-m b{font-weight:var(--wb)}
+.mn-p{font-weight:var(--wm)}
+.mn-n{margin-top:.15rem;font-weight:400}
+.mn-n i{font-style:normal;color:var(--sub)}
+/* 장소와 날짜의 이름표 (전시대 이름표와 같은 모양) */
+.cp{display:inline-block;background:var(--pril);border-radius:9px;padding:0 .55rem;margin-left:.4rem;font-size:.9375rem;font-weight:400}
 .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-gap:5px;gap:5px}
 .strip button{border:0;border-radius:14px;padding:.5rem 0;background:var(--card);color:var(--ink);min-height:3.75rem;box-shadow:var(--sh)}
 .strip button.on{background:var(--pri);color:var(--on-pri)}

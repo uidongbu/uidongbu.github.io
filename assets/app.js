@@ -463,16 +463,29 @@
     return h + '</div>';
   }
 
-  function whenTxt(diff) { return diff === 0 ? '오늘' : diff === 1 ? '내일' : diff + '일 후'; }
   function dayTxt(I) { return I.m + '/' + I.d + ' (' + WD.charAt(I.w) + ')'; }
-  /* 다음 전시대 */
+  /*
+   * 내 다음 배정: 한 상자 안에 배정마다 한 묶음씩 (날짜가 빠른 것이 위).
+   * 한 묶음: 왼쪽에 종류 꼬리표(인도, 전시대), 그 옆에 날짜와 시간, 그 아래 내용과 장소 이름표. (오늘, 내일, 며칠 후 표시는 2026-12-16에 뺐습니다)
+   * 인도는 그다음 두 번의 날짜도 이름표로 보여 줍니다 (평일 인도자가 주말 인도를 놓치지 않게).
+   * o: { kind: 'l' 인도 | 'c' 전시대, act 또는 day (누르면 할 일), dt, main, place, next }
+   */
+  function myRow(o) {
+    var open = o.act ? '<button type="button" class="mn-r k' + o.kind + '" data-act="' + o.act + '">'
+      : (o.day != null ? '<button type="button" class="mn-r k' + o.kind + '" data-i="' + o.day + '">' : '<div class="mn-r k' + o.kind + '">');
+    var h = open + '<span class="mn-k"><span class="tg ' + (o.kind === 'c' ? 'cart' : 'gen') + '">' + (o.kind === 'c' ? '전시대' : '인도') + '</span></span>';
+    h += '<span class="mn-m"><b>' + esc(o.dt) + '</b><span class="mn-p">' + esc(o.main) + (o.place ? '<span class="cp">' + esc(o.place) + '</span>' : '') + '</span>';
+    if (o.next && o.next.length) h += '<span class="mn-n"><i>그다음</i>' + o.next.map(function (d) { return '<span class="cp">' + esc(d) + '</span>'; }).join('') + '</span>';
+    return h + '</span>' + (open.charAt(1) === 'b' ? '</button>' : '</div>');
+  }
+  /* 다음 전시대. 누르면 전시대 탭의 내 일정으로 갑니다 */
   function myCartCard() {
     if (!UI.me || !S.cart) return null;
-    var list = cartDays(), T = todayN();
+    var list = cartDays();
     for (var i = 0; i < list.length; i++) {
       var d = list[i];
       if (d.k === '일반' && has(d)) {
-        return { n: d.n, o: 1, h: '<button type="button" class="my" data-act="gomine"><span class="my-l">' + esc(UI.me) + ' 님의 다음 전시대</span><span class="my-b">' + whenTxt(d.n - T) + '</span><span class="my-d">' + d.m + '/' + d.d + ' (' + d.w + ') ' + esc(d.t) + '</span><span class="my-p">' + esc(d.p) + '</span></button>' };
+        return { n: d.n, o: 1, h: myRow({ kind: 'c', act: 'gomine', dt: d.m + '/' + d.d + ' (' + d.w + ') ' + d.t, main: d.p }) };
       }
     }
     return null;
@@ -481,17 +494,15 @@
   function myLeadCard() {
     var L = myLeads();
     if (!L.length) return null;
-    var a = L[0], near = a.k < 7;
-    var h = (near ? '<button type="button" data-i="' + a.k + '"' : '<div') + ' class="my lead"><span class="my-l">' + esc(UI.me) + ' 님의 다음 인도</span><span class="my-b">' + whenTxt(a.k) + '</span><span class="my-d">' + dayTxt(a.I) + ' ' + esc(a.x.tm) + '</span><span class="my-p">' + esc(a.x.h) + (a.x.place ? ', ' + esc(a.x.place) : '') + '</span>';
-    if (L.length > 1) h += '<span class="my-n">그다음 ' + L.slice(1).map(function (b) { return dayTxt(b.I); }).join(', ') + '</span>';
-    return { n: a.n, o: 0, h: h + (near ? '</button>' : '</div>') };
+    var a = L[0];
+    return { n: a.n, o: 0, h: myRow({ kind: 'l', day: a.k < 7 ? a.k : null, dt: dayTxt(a.I) + ' ' + a.x.tm, main: a.x.h, place: a.x.place, next: L.slice(1).map(function (b) { return dayTxt(b.I); }) }) };
   }
   function myBoxHtml() {
     var cs = [];
     [myLeadCard(), myCartCard()].forEach(function (c) { if (c) cs.push(c); });
+    if (!cs.length) return '';
     cs.sort(function (a, b) { return a.n - b.n || a.o - b.o; });
-    /* 위에서부터 g1, g2: 아래 상자로 갈수록 바탕이 진해집니다 */
-    return cs.map(function (c, i) { return c.h.replace('class="my', 'class="my g' + (i + 1)); }).join('');
+    return '<div class="mn"><div class="mn-t">' + esc(UI.me) + ' 님의 다음 배정</div>' + cs.map(function (c) { return c.h; }).join('') + '</div>';
   }
 
   function renderHome(days) {

@@ -26,13 +26,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="봉사 계획표">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=12">
-<link rel="stylesheet" href="assets/themes.css?v=6">
+<link rel="stylesheet" href="assets/app.css?v=13">
+<link rel="stylesheet" href="assets/themes.css?v=7">
 <script>
-try{var f=localStorage.getItem('uid.fs');if(f==='1'||f==='2')document.documentElement.className='fs'+f;}catch(e){}
+/* 글씨 크기: 지난번에 고른 크기(px)를 화면이 그려지기 전에 먼저 적용합니다. 단계표는 app.js 의 FS */
+try{var f=parseFloat(localStorage.getItem('uid.fspx'));if(f>=12&&f<=26)document.documentElement.style.fontSize=f+'px';}catch(e){}
 /* 시안 미리보기: 주소 뒤에 ?theme=white 처럼 붙이면 그 디자인으로 보입니다 */
 try{var m=location.search.match(/[?&]theme=([a-z]+)/);if(m){document.documentElement.setAttribute('data-theme',m[1]);var F={green:'Hahmlet:wght@700',paper:'Noto+Serif+KR:wght@700',color:'Jua'}[m[1]];if(F)document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family='+F+'&display=swap">');}}catch(e){}
 </script>
@@ -45,7 +43,7 @@ try{var m=location.search.match(/[?&]theme=([a-z]+)/);if(m){document.documentEle
     <h1 id="hBig">&nbsp;</h1>
     <p id="hSub"></p>
     <button type="button" class="setbtn" data-act="settings" aria-label="설정 열기">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 12h3M13 12h7M4 17h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/></svg>설정
+      <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M10.13 5.25 L10.61 2.70 L13.39 2.70 L13.87 5.25 L15.45 5.91 L17.59 4.44 L19.56 6.41 L18.09 8.55 L18.75 10.13 L21.30 10.61 L21.30 13.39 L18.75 13.87 L18.09 15.45 L19.56 17.59 L17.59 19.56 L15.45 18.09 L13.87 18.75 L13.39 21.30 L10.61 21.30 L10.13 18.75 L8.55 18.09 L6.41 19.56 L4.44 17.59 L5.91 15.45 L5.25 13.87 L2.70 13.39 L2.70 10.61 L5.25 10.13 L5.91 8.55 L4.44 6.41 L6.41 4.44 L8.55 5.91 Z"/><circle cx="12" cy="12" r="3.1"/></g></svg>설정
     </button>
   </header>
 
@@ -83,6 +81,6 @@ try{var m=location.search.match(/[?&]theme=([a-z]+)/);if(m){document.documentEle
 
 <script src="assets/config.js?v=4"></script>
 <script src="assets/places.js?v=6"></script>
-<script src="assets/app.js?v=15"></script>
+<script src="assets/app.js?v=16"></script>
 </body>
 </html>

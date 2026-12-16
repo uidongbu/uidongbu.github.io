@@ -55,16 +55,17 @@ main{padding-bottom:5.8rem;padding-bottom:calc(5.8rem + env(safe-area-inset-bott
  */
 .mn{background:var(--card);border:1px solid var(--card-bd);border-radius:var(--r);padding:.95rem 1rem .3rem;margin-bottom:.95rem;box-shadow:var(--sh);color:var(--ink)}
 .mn-t{font-size:1rem;font-weight:var(--wb);padding-bottom:.7rem}
-.mn-r{display:flex;align-items:flex-start;width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:.7rem 0;color:inherit;font-size:1rem}
+.mn-r{display:flex;align-items:flex-start;width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:.85rem 0;color:inherit;font-size:1rem}
 .mn-k{flex:none;width:3.9rem;padding-top:.1rem}
 .mn-k .tg{margin:0}
 .mn-m{flex:1;min-width:0;line-height:1.5}
 .mn-m b,.mn-p,.mn-n{display:block}
 .mn-m b{font-weight:var(--wm)}
-.mn-p{font-weight:400}
-.mn-n{margin-top:.15rem;font-size:.9375rem;font-weight:400}
+.mn-p{font-weight:400;margin-top:.15rem}
+/* 이후 인도 줄: 이름표에 바탕색이 있어 윗줄과 붙어 보이기 쉬우므로 사이를 넉넉히 */
+.mn-n{margin-top:.5rem;font-size:.9375rem;font-weight:400}
 .mn-n i{font-style:normal;color:var(--sub)}
-/* 장소와 날짜의 이름표 (전시대 이름표와 같은 모양) */
+/* 날짜 이름표 (전시대 이름표와 같은 모양) */
 .cp{display:inline-block;background:var(--pril);border-radius:9px;padding:0 .55rem;margin-left:.4rem;font-size:.9375rem;font-weight:400}
 .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-gap:5px;gap:5px}
 .strip button{border:0;border-radius:14px;padding:.5rem 0;background:var(--card);color:var(--ink);min-height:3.75rem;box-shadow:var(--sh)}

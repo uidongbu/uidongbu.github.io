@@ -466,15 +466,17 @@
   function dayTxt(I) { return I.m + '/' + I.d + ' (' + WD.charAt(I.w) + ')'; }
   /*
    * 내 다음 배정: 한 상자 안에 배정마다 한 묶음씩 (날짜가 빠른 것이 위).
-   * 한 묶음: 왼쪽에 종류 꼬리표(인도, 전시대), 그 옆에 날짜와 시간, 그 아래 내용과 장소 이름표. (오늘, 내일, 며칠 후 표시는 2026-12-16에 뺐습니다)
+   * 한 묶음은 두 줄: 왼쪽에 종류 꼬리표(인도, 전시대), 그 옆에 날짜와 시간, 그 아래 한 줄 (전시대는 장소, 인도는 이후 인도 날짜).
+   * 인도 묶음에는 봉사 내용과 모임 장소를 넣지 않습니다: 인도자는 자기 요일의 내용을 알고, 장소는 거의 늘 왕국회관이며, 묶음을 누르면 그날 카드에 다 나옵니다 (2026-12-16, 빽빽하다는 의견으로 뺌).
+   * 오늘, 내일, 며칠 후 표시도 같은 날 뺐습니다.
    * 인도는 그 뒤 두 번의 날짜도 '이후 인도'라는 말과 함께 이름표로 보여 줍니다 (평일 인도자가 주말 인도를 놓치지 않게).
-   * o: { kind: 'l' 인도 | 'c' 전시대, act 또는 day (누르면 할 일), dt, main, place, next }
+   * o: { kind: 'l' 인도 | 'c' 전시대, act 또는 day (누르면 할 일), dt, main (전시대 장소), next (이후 인도 날짜들) }
    */
   function myRow(o) {
     var open = o.act ? '<button type="button" class="mn-r k' + o.kind + '" data-act="' + o.act + '">'
       : (o.day != null ? '<button type="button" class="mn-r k' + o.kind + '" data-i="' + o.day + '">' : '<div class="mn-r k' + o.kind + '">');
     var h = open + '<span class="mn-k"><span class="tg ' + (o.kind === 'c' ? 'cart' : 'gen') + '">' + (o.kind === 'c' ? '전시대' : '인도') + '</span></span>';
-    h += '<span class="mn-m"><b>' + esc(o.dt) + '</b><span class="mn-p">' + esc(o.main) + (o.place ? '<span class="cp">' + esc(o.place) + '</span>' : '') + '</span>';
+    h += '<span class="mn-m"><b>' + esc(o.dt) + '</b>' + (o.main ? '<span class="mn-p">' + esc(o.main) + '</span>' : '');
     if (o.next && o.next.length) h += '<span class="mn-n"><i>이후 인도</i>' + o.next.map(function (d) { return '<span class="cp">' + esc(d) + '</span>'; }).join('') + '</span>';
     return h + '</span>' + (open.charAt(1) === 'b' ? '</button>' : '</div>');
   }
@@ -495,7 +497,7 @@
     var L = myLeads();
     if (!L.length) return null;
     var a = L[0];
-    return { n: a.n, o: 0, h: myRow({ kind: 'l', day: a.k < 7 ? a.k : null, dt: dayTxt(a.I) + ' ' + a.x.tm, main: a.x.h, place: a.x.place, next: L.slice(1).map(function (b) { return dayTxt(b.I); }) }) };
+    return { n: a.n, o: 0, h: myRow({ kind: 'l', day: a.k < 7 ? a.k : null, dt: dayTxt(a.I) + ' ' + a.x.tm, next: L.slice(1).map(function (b) { return dayTxt(b.I); }) }) };
   }
   function myBoxHtml() {
     var cs = [];

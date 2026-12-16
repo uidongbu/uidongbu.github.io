@@ -51,6 +51,7 @@ main{padding-bottom:5.8rem;padding-bottom:calc(5.8rem + env(safe-area-inset-bott
 /*
  * 내 다음 배정 상자: 흰 상자 하나에 배정마다 한 묶음, 묶음 사이는 가는 선.
  * 묶음은 왼쪽 종류 꼬리표(.mn-k, 첫 화면 카드의 꼬리표와 같은 색)와 내용(.mn-m). 글씨는 다른 카드와 같은 검정.
+ * 굵기: 굵은 줄은 제목 하나뿐. 날짜와 시간은 중간, 내용과 이름표는 보통, '이후 인도'라는 말은 보통 굵기에 연한 색.
  */
 .mn{background:var(--card);border:1px solid var(--card-bd);border-radius:var(--r);padding:.95rem 1rem .3rem;margin-bottom:.95rem;box-shadow:var(--sh);color:var(--ink)}
 .mn-t{font-size:1rem;font-weight:var(--wb);padding-bottom:.7rem}
@@ -59,9 +60,9 @@ main{padding-bottom:5.8rem;padding-bottom:calc(5.8rem + env(safe-area-inset-bott
 .mn-k .tg{margin:0}
 .mn-m{flex:1;min-width:0;line-height:1.5}
 .mn-m b,.mn-p,.mn-n{display:block}
-.mn-m b{font-weight:var(--wb)}
-.mn-p{font-weight:var(--wm)}
-.mn-n{margin-top:.15rem;font-weight:400}
+.mn-m b{font-weight:var(--wm)}
+.mn-p{font-weight:400}
+.mn-n{margin-top:.15rem;font-size:.9375rem;font-weight:400}
 .mn-n i{font-style:normal;color:var(--sub)}
 /* 장소와 날짜의 이름표 (전시대 이름표와 같은 모양) */
 .cp{display:inline-block;background:var(--pril);border-radius:9px;padding:0 .55rem;margin-left:.4rem;font-size:.9375rem;font-weight:400}

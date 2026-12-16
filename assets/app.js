@@ -467,7 +467,7 @@
   /*
    * 내 다음 배정: 한 상자 안에 배정마다 한 묶음씩 (날짜가 빠른 것이 위).
    * 한 묶음: 왼쪽에 종류 꼬리표(인도, 전시대), 그 옆에 날짜와 시간, 그 아래 내용과 장소 이름표. (오늘, 내일, 며칠 후 표시는 2026-12-16에 뺐습니다)
-   * 인도는 그다음 두 번의 날짜도 이름표로 보여 줍니다 (평일 인도자가 주말 인도를 놓치지 않게).
+   * 인도는 그 뒤 두 번의 날짜도 '이후 인도'라는 말과 함께 이름표로 보여 줍니다 (평일 인도자가 주말 인도를 놓치지 않게).
    * o: { kind: 'l' 인도 | 'c' 전시대, act 또는 day (누르면 할 일), dt, main, place, next }
    */
   function myRow(o) {
@@ -475,7 +475,7 @@
       : (o.day != null ? '<button type="button" class="mn-r k' + o.kind + '" data-i="' + o.day + '">' : '<div class="mn-r k' + o.kind + '">');
     var h = open + '<span class="mn-k"><span class="tg ' + (o.kind === 'c' ? 'cart' : 'gen') + '">' + (o.kind === 'c' ? '전시대' : '인도') + '</span></span>';
     h += '<span class="mn-m"><b>' + esc(o.dt) + '</b><span class="mn-p">' + esc(o.main) + (o.place ? '<span class="cp">' + esc(o.place) + '</span>' : '') + '</span>';
-    if (o.next && o.next.length) h += '<span class="mn-n"><i>그다음</i>' + o.next.map(function (d) { return '<span class="cp">' + esc(d) + '</span>'; }).join('') + '</span>';
+    if (o.next && o.next.length) h += '<span class="mn-n"><i>이후 인도</i>' + o.next.map(function (d) { return '<span class="cp">' + esc(d) + '</span>'; }).join('') + '</span>';
     return h + '</span>' + (open.charAt(1) === 'b' ? '</button>' : '</div>');
   }
   /* 다음 전시대. 누르면 전시대 탭의 내 일정으로 갑니다 */
